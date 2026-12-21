@@ -363,7 +363,7 @@
         <div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
         <div id="jack-alert-popup" class="hidden pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4"></div>
 
-        <div id="turn-banner" class="hidden pointer-events-none absolute top-4 right-4 z-30 px-4 py-2.5 rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/80 shadow-2xl text-left min-w-[170px] max-w-[230px]">
+        <div id="turn-banner" class="hidden pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/80 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[150px] sm:max-w-[230px]">
           <div id="turn-banner-main" class="text-sm sm:text-base font-extrabold tracking-tight text-emerald-300"></div>
           <div id="turn-banner-sub" class="hidden text-xs text-slate-400 mt-0.5 font-medium"></div>
           <div id="turn-banner-timer" class="hidden mt-2 pt-1.5 border-t border-white/15 font-mono font-bold text-xs text-amber-300"></div>
@@ -630,7 +630,7 @@ window.__firebase_config = {
       lastRestartNonce: 0, selectedId: null, selectedHandIdx: null,
       pendingSeqPlay: null, movingChipId: null, avoidDeadDraws: true, chipDisplayMode: 'cell',
       chimeMuted: false, lastChimeTurnKey: '', lastTurnBannerKey: '',
-      lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '',
+      lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '', lastSeqDealNonce: 0,
       autoEndTriggeredKey: '', turnTimeoutTriggeredKey: '',
       botBusyTurnKey: '', editMode: false,
       panX: 0, panY: 0, zoom: 1, topZ: 100, sidebarOpen: false
@@ -726,16 +726,17 @@ window.__firebase_config = {
         unlockAudio();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        [523.25, 659.25].forEach((freq, idx) => {
+        [587.33, 880.0].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.13);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.13);
-          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.13 + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.13 + 0.65);
+          const t = now + idx * 0.14;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
           osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.13); osc.stop(now + idx * 0.13 + 0.7);
+          osc.start(t); osc.stop(t + 0.6);
         });
       } catch (e) {}
     }
@@ -1050,13 +1051,16 @@ window.__firebase_config = {
         state.autoEndTriggeredKey = ''; state.turnTimeoutTriggeredKey = ''; state.botBusyTurnKey = '';
         renderHand();
       }
+      if (data.seqDealNonce && data.seqDealNonce !== state.lastSeqDealNonce) {
+        state.lastSeqDealNonce = data.seqDealNonce;
+        playShuffleSound();
+      }
       if (data.seqHands && typeof data.seqHands === 'object' && Array.isArray(data.seqHands[state.userId])) {
         const synced = data.seqHands[state.userId];
         const prevSig = JSON.stringify(state.myHand);
         const nextSig = JSON.stringify(synced);
         if (prevSig !== nextSig) {
           state.myHand = synced.map(c => ({ ...c }));
-          playShuffleSound();
           renderHand();
         }
       }
@@ -1585,14 +1589,18 @@ window.__firebase_config = {
       const turnKey = `${state.roomMeta.turnPlayerId}_${state.roomMeta.turnNumber || 1}`;
       const isNew = state.lastTurnBannerKey !== turnKey; state.lastTurnBannerKey = turnKey;
       const isMe = state.roomMeta.turnPlayerId === state.userId;
-      if (isMe && state.lastChimeTurnKey !== turnKey) { state.lastChimeTurnKey = turnKey; playTurnChime(); }
+      if (isMe && state.lastChimeTurnKey !== turnKey) {
+        state.lastChimeTurnKey = turnKey;
+        const recentDeal = state.roomMeta.seqDealAt && (Date.now() - state.roomMeta.seqDealAt < 900);
+        setTimeout(() => playTurnChime(), recentDeal ? 550 : 0);
+      }
       const mainEl = $('turn-banner-main'), subEl = $('turn-banner-sub');
       if (isMe) {
-        banner.className = 'pointer-events-none absolute top-4 right-4 z-30 px-4 py-2.5 rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/90 shadow-2xl text-left min-w-[170px] max-w-[230px]';
-        mainEl.textContent = "It's your turn."; mainEl.className = 'text-sm sm:text-base font-extrabold text-emerald-300'; subEl.classList.add('hidden');
+        banner.className = 'pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/90 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[145px] sm:max-w-[230px]';
+        mainEl.textContent = "It's your turn."; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-emerald-300 leading-tight'; subEl.classList.add('hidden');
       } else {
-        banner.className = 'pointer-events-none absolute top-4 right-4 z-30 px-4 py-2.5 rounded-2xl bg-[#151a22]/90 backdrop-blur-md border-2 border-amber-400/70 shadow-2xl text-left min-w-[170px] max-w-[230px]';
-        mainEl.textContent = `${list[curIdx].name}'s Turn`; mainEl.className = 'text-sm sm:text-base font-extrabold text-white';
+        banner.className = 'pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#151a22]/90 backdrop-blur-md border-2 border-amber-400/70 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[145px] sm:max-w-[230px]';
+        mainEl.textContent = `${list[curIdx].name}'s Turn`; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-white leading-tight truncate';
         if (list.length > 1) { const next = list[(curIdx + 1) % list.length]; subEl.textContent = `Up next: ${next.id === state.userId ? 'You' : next.name}`; subEl.classList.remove('hidden'); }
         else subEl.classList.add('hidden');
       }
@@ -1635,10 +1643,12 @@ window.__firebase_config = {
     function centerTable() {
       const vp = $('table-viewport'); if (!vp) return; const r = vp.getBoundingClientRect(), board = getSequenceBoard();
       if (board) {
-        const cw = (board.w || 1349) + 320, ch = (board.h || 1349) + 60;
+        const isMobile = r.width < 640;
+        const topClear = isMobile ? 64 : 30;
+        const cw = (board.w || 1349) + 320, ch = (board.h || 1349) + topClear + 30;
         state.zoom = Math.max(0.22, Math.min(1.05, Math.min((r.width - 24) / cw, (r.height - 24) / ch)));
         state.panX = Math.round((r.width - cw * state.zoom) / 2 + 160 * state.zoom - board.x * state.zoom);
-        state.panY = Math.round((r.height - ch * state.zoom) / 2 + 30 * state.zoom - board.y * state.zoom);
+        state.panY = Math.round((r.height - ch * state.zoom) / 2 + topClear * state.zoom - board.y * state.zoom);
       } else { state.zoom = 1; state.panX = Math.round(r.width / 2 - 1200); state.panY = Math.round(r.height / 2 - 800); }
       applyTransform();
     }
@@ -2196,6 +2206,9 @@ window.__firebase_config = {
       const deck = getSequenceDeck(); if (!deck) return;
       const playersList = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
       if (!playersList.length) return;
+      playShuffleSound();
+      const dealNonce = (state.roomMeta.seqDealNonce || 0) + 1;
+      state.lastSeqDealNonce = dealNonce;
       const n = getSequenceHandSize(Math.max(2, playersList.length));
       const seqHands = { ...(state.roomMeta.seqHands || {}) };
       for (const p of playersList) {
@@ -2211,8 +2224,7 @@ window.__firebase_config = {
           await dbUpdate(playerDoc(state.roomCode, p.id), { seqDealt: true });
         }
       }
-      playShuffleSound();
-      const roomPatch = { seqHands };
+      const roomPatch = { seqHands, seqDealNonce: dealNonce, seqDealAt: Date.now() };
       const activePlayer = state.players[state.roomMeta.turnPlayerId];
       if (activePlayer && !activePlayer.isBot) roomPatch.turnStartedAt = Date.now();
       await dbUpdate(roomDoc(state.roomCode), roomPatch);
