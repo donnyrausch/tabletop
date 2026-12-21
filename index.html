@@ -111,6 +111,15 @@
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
     .turn-banner-show { animation: turnBannerIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes myTurnGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.75), 0 0 14px rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 4px rgba(110, 231, 183, 0.95), 0 0 22px rgba(52, 211, 153, 0.9); }
+    }
+    .my-turn-active {
+      animation: myTurnGlow 1.35s ease-in-out infinite;
+      border-color: #6ee7b7 !important;
+      background-color: rgba(6, 78, 59, 0.96) !important;
+    }
     @keyframes urgentTimerPulse {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
       50% { transform: scale(1.06); box-shadow: 0 0 18px 4px rgba(244, 63, 94, 0.8); }
@@ -242,7 +251,7 @@
             <option value="11">11 AI Bots (12-seat table)</option>
           </select>
         </div>
-        <div class="sm:col-span-2">
+<div class="sm:col-span-2">
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">AI Bot Difficulty</label>
           <select id="lobby-bot-difficulty" class="w-full px-3 py-2.5 rounded-xl bg-[#14171c] border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="easy">Easy (Casual / Random)</option>
@@ -327,16 +336,17 @@
         <button id="btn-room-invite" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-600/60 text-emerald-200 text-xs font-semibold shrink-0">✉️ Invite</button>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-toggle-edit" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 text-xs font-medium transition">✏️ Edit</button>
-        <button id="btn-toggle-chime" type="button" title="Toggle Turn Chime &amp; Timer Sound" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium">🔔</button>
-        <button id="btn-back-lobby" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium">← Lobby</button>
-        <button id="btn-pause-game" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 border border-amber-700/70 text-amber-200 text-xs font-semibold">
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-toggle-edit" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 text-[11px] font-medium transition">✏️ Edit</button>
+        <button id="btn-toggle-chime" type="button" title="Toggle Turn Chime &amp; Timer Sound" class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium">🔔</button>
+        <button id="btn-toggle-readme" type="button" title="Rules &amp; Controls" class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-[11px] font-bold text-emerald-200">?</button>
+        <button id="btn-back-lobby" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-medium">Lobby</button>
+        <button id="btn-pause-game" type="button" class="hidden px-2 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 border border-amber-700/70 text-amber-200 text-[11px] font-semibold">
           <span id="pause-btn-icon">⏸</span>
-          <span id="pause-btn-label" class="hidden sm:inline">Pause</span>
+          <span id="pause-btn-label" class="hidden md:inline">Pause</span>
         </button>
-        <button id="btn-reset-table" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-xs font-medium">Reset</button>
-        <button id="btn-toggle-sidebar" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium">Log</button>
+        <button id="btn-reset-table" type="button" class="hidden px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-[11px] font-medium">Reset</button>
+        <button id="btn-toggle-sidebar" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-[11px] font-medium">Log</button>
       </div>
     </header>
 
@@ -352,12 +362,6 @@
         <div id="seq-team-roster" class="flex items-center gap-1.5 flex-wrap"></div>
       </div>
       <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <button id="btn-seq-assign-teams" type="button" class="hidden px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-semibold text-[11px] transition">Everyone In — Assign Teams</button>
-        <button id="btn-seq-timer" type="button" title="Configure or toggle the turn timer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-semibold text-[11px] transition">⏱ Timer: Off</button>
-        <button id="btn-seq-chip-view" type="button" title="Cycle how covered Sequence spaces are shown" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-[11px] transition">Chips: Full Cell</button>
-        <button id="btn-seq-chip-style" type="button" title="Customize chips for your own screen only" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-semibold text-[11px] transition">🎨 My Chips</button>
-        <button id="btn-seq-deal" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition">Deal Hand</button>
-        <button id="btn-seq-end-turn" type="button" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] transition shadow">End Turn →</button>
       </div>
     </div>
 
@@ -367,14 +371,13 @@
           <img id="custom-board-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none" />
           <div id="items-layer" class="absolute inset-0"></div>
         </div>
-
-        <div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
+<div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
         <div id="jack-alert-popup" class="hidden pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4"></div>
 
-        <div id="turn-banner" class="hidden pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/80 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[150px] sm:max-w-[230px]">
-          <div id="turn-banner-main" class="text-sm sm:text-base font-extrabold tracking-tight text-emerald-300"></div>
+        <div id="turn-banner" class="hidden pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#0e1f19]/92 backdrop-blur-md border-2 border-emerald-400/85 shadow-xl text-left w-32 sm:w-40">
+          <div id="turn-banner-main" class="text-xs sm:text-base font-extrabold tracking-tight text-emerald-300 leading-tight"></div>
           <div id="turn-banner-sub" class="hidden text-xs text-slate-400 mt-0.5 font-medium"></div>
-          <div id="turn-banner-timer" class="hidden mt-2 pt-1.5 border-t border-white/15 font-mono font-bold text-xs text-amber-300"></div>
+          <div id="turn-banner-timer" class="hidden mt-1.5 pt-1 border-t border-white/15 font-mono font-bold text-xs text-amber-300"></div>
         </div>
 
         <div id="seq-win-banner" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
@@ -399,12 +402,19 @@
           </div>
         </div>
 
-        <div class="absolute bottom-3 left-3 z-20 bg-[#1a1f26]/95 backdrop-blur border border-slate-700/80 rounded-xl shadow-xl px-1.5 py-1 flex items-center gap-1">
+        <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28">
+          <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
+        </div>
+        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-150px)]">
+          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
+          <button id="btn-toggle-dead-draw" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
+        </div>
+        <div id="zoom-controls-bar" class="absolute bottom-2 left-2 z-20 bg-[#1a1f26]/90 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
           <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">−</button>
           <span id="zoom-label" class="px-1.5 text-[11px] font-mono text-slate-300 min-w-[42px] text-center">100%</span>
           <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">+</button>
           <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
-          <button id="btn-zoom-reset" type="button" class="px-2.5 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-[11px] font-semibold text-emerald-300">⌖ Center</button>
+          <button id="btn-zoom-reset" type="button" class="px-2 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-[10px] font-semibold text-emerald-300">⌖ Center</button>
         </div>
 
         <!-- PANELS -->
@@ -493,12 +503,14 @@
         <span class="text-xs font-semibold text-slate-300">My Hand (<span id="hand-count" class="font-mono text-emerald-400">0</span>)</span>
         <span id="hand-hint" class="text-[11px] text-slate-400 truncate hidden sm:block"></span>
         <div class="flex items-center gap-1.5">
-          <button id="btn-hand-end-turn" type="button" class="hidden sm:hidden px-2.5 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-[10px] font-bold text-white">End Turn →</button>
-          <button id="btn-toggle-dead-draw" type="button" class="hidden px-2 py-0.5 rounded bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-600/60 text-[10px] font-semibold text-emerald-200 transition">Avoid Dead: ON</button>
+          
         </div>
       </div>
       <div id="hand-cards" class="h-10 px-3 py-1.5 flex items-center gap-2 overflow-x-auto transition-all">
         <div class="text-xs text-slate-400 italic">Your hand is empty.</div>
+      </div>
+      <div id="hand-end-turn-bar" class="hidden px-3 pb-2.5 pt-1 flex justify-center">
+        <button id="btn-seq-end-turn" type="button" class="w-full max-w-md py-3 px-6 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base transition shadow-lg">End Turn →</button>
       </div>
     </footer>
   </div>
@@ -554,6 +566,44 @@
       <div class="flex justify-end gap-2 pt-1">
         <button id="btn-cancel-team-assign" type="button" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Cancel</button>
         <button id="btn-save-team-assign" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Save Teams</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- READ ME MODAL -->
+  <div id="readme-modal" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#1e232b] border border-slate-700 rounded-2xl shadow-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">📖 Tabletop — Rules &amp; Controls</h3>
+          <p class="text-xs text-slate-400">Sequence rules, hand sizes, and recent buttons.</p>
+        </div>
+        <button id="btn-close-readme" type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#14171c] border border-slate-800 space-y-1.5">
+          <div class="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Sequence Rules</div>
+          <p>Play a matching card from your hand to claim an open space on the 10×10 board. Plays are staged until you click <strong>End Turn →</strong> (or auto-end).</p>
+          <p><strong>Jacks:</strong> Two-Eyed Jacks (J♣, J♦) are wild and place a chip on any open space. One-Eyed Jacks (J♠, J♥) remove an opponent&apos;s non-winning chip.</p>
+          <p><strong>Dead Cards:</strong> Cards whose spaces are all covered can be exchanged once per turn for a replacement.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[#14171c] border border-slate-800 space-y-1.5">
+          <div class="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Hand Sizes &amp; Teams</div>
+          <p>2 players: 7 cards · 3–4 players: 6 cards · 5–6 players: 5 cards · 7–9 players: 4 cards · 10+ players: 3 cards. Hands replenish back to starting size at end of turn.</p>
+          <p>Counts above 3 use balanced teams. Mid-game joins are blocked until the match finishes.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[#14171c] border border-slate-800 space-y-1.5">
+          <div class="font-bold text-sky-300 uppercase tracking-wider text-[11px]">Buttons &amp; Controls</div>
+          <p><strong>Deal Hand:</strong> Host-only pre-game deal button underneath the Sequence deck.</p>
+          <p><strong>Tiebreaker:</strong> Host-only pre-deal toggle; resolves full-board or stalemate endings by most colored squares (still ties if equal).</p>
+          <p><strong>🤖 Speed:</strong> Adjust AI bot turn delay anytime (Normal 900ms, Fast 350ms, Superfast 120ms), positioned above the deck.</p>
+          <p><strong>Chips:</strong> Owned spaces automatically fill with your team&apos;s full-cell color highlight.</p>
+          <p><strong>⏱ Timer:</strong> Host-only turn timer control, positioned underneath the deck.</p>
+          <p><strong>Host-Only Actions:</strong> Invite, Pause/Resume, Reset, and Timer are restricted to the host.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button id="btn-done-readme" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Got it</button>
       </div>
     </div>
   </div>
@@ -631,7 +681,7 @@ window.__firebase_config = {
         paused: false, pausedAt: null, restartNonce: 0,
         turnPlayerId: null, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0,
         seqPlayedAt: null, autoEndAt: null, seqUseTeams: true, seqTeamsLocked: false,
-        seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false,
+        seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, seqTiebreakerMode: false, botSpeed: 'normal',
         farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 }
       },
       players: {}, prevPlayersSnapshot: null, items: {}, logs: [], myHand: [],
@@ -1143,6 +1193,29 @@ window.__firebase_config = {
       return d === 'easy' ? 'Easy' : d === 'hard' ? 'Hard' : d === 'super_hard' ? 'Super-Hard' : 'Medium';
     }
 
+    function resolveMostSquaresTiebreaker(playersMap, chipsList) {
+      const counts = new Map();
+      Object.values(playersMap || {}).forEach(p => {
+        const col = p.teamColor || p.color;
+        if (col) counts.set(col, counts.get(col) || 0);
+      });
+      (chipsList || []).forEach(ch => {
+        if (ch && ch.color) counts.set(ch.color, (counts.get(ch.color) || 0) + 1);
+      });
+      if (!counts.size) return { isDraw: true, winnerName: 'DRAW', summary: '' };
+      let maxCount = -1;
+      counts.forEach(n => { if (n > maxCount) maxCount = n; });
+      const topColors = [...counts.entries()].filter(([, n]) => n === maxCount).map(([col]) => col);
+      const summary = [...counts.entries()].map(([col, n]) => `${teamNameForHex(col)}: ${n}`).join(', ');
+      if (topColors.length !== 1) {
+        return { isDraw: true, winnerName: 'DRAW', summary, maxCount };
+      }
+      const winCol = topColors[0];
+      const winners = Object.values(playersMap || {}).filter(p => (p.teamColor || p.color) === winCol);
+      const winnerName = winners.length ? winners.map(p => p.name).join(' & ') : `${teamNameForHex(winCol)} Team`;
+      return { isDraw: false, winnerName, winnerColor: winCol, summary, maxCount };
+    }
+
     async function evaluateSequenceWins() {
       const code = state.roomCode;
       const nonce = state.roomMeta.restartNonce;
@@ -1202,9 +1275,25 @@ window.__firebase_config = {
       }
       const fullNow = isSequenceBoardFull();
       if (fullNow && !state.roomMeta.seqBoardFullActive && !state.roomMeta.seqWinner && !state.roomMeta.seqDraw) {
-        patch.seqBoardFullActive = true;
-        patch.seqFullBoardDraws = 0;
-        await logActivity('📌 Board is now completely full — 3-draw stalemate timer armed.');
+        if (state.roomMeta.seqTiebreakerMode) {
+          const tb = resolveMostSquaresTiebreaker(state.players, baseChips);
+          if (tb.isDraw) {
+            patch.seqDraw = true;
+            patch.seqWinner = 'DRAW';
+            patch.seqTiebreakerSummary = tb.summary;
+            await logActivity(`🤝 Board full — Tiebreaker ended in a DRAW (${tb.summary}).`);
+          } else {
+            patch.seqWinner = tb.winnerName;
+            patch.seqTiebreakerSummary = tb.summary;
+            const winners = Object.values(state.players).filter(p => (p.teamColor || p.color) === tb.winnerColor);
+            await Promise.all(winners.map(p => dbUpdate(playerDoc(code, p.id), { seqWins: (p.seqWins || 0) + 1 })));
+            await logActivity(`🏆 Board full — Tiebreaker won by ${tb.winnerName} with ${tb.maxCount} squares (${tb.summary})!`);
+          }
+        } else {
+          patch.seqBoardFullActive = true;
+          patch.seqFullBoardDraws = 0;
+          await logActivity('📌 Board is now completely full — 3-draw stalemate timer armed.');
+        }
       } else if (!fullNow && state.roomMeta.seqBoardFullActive) {
         patch.seqBoardFullActive = false;
         patch.seqFullBoardDraws = 0;
@@ -1331,7 +1420,7 @@ window.__firebase_config = {
             }
             const cell = document.createElement('div');
             const removable = !!(chip && isMyTurn && selCard && isOneEyedJack(selCard) && chip.color !== getMyTeamColor() && !chip.seqWin);
-            const mode = (!isFree && chip) ? state.chipDisplayMode : 'solid';
+            const mode = (!isFree && chip) ? 'cell' : 'solid';
             const baseCol = chip ? (chip.color || '#ef4444') : '';
 
             if (isFree) {
@@ -1370,8 +1459,59 @@ window.__firebase_config = {
         }
         if (item.type === 'deck') {
           let count = 0; try { count = JSON.parse(item.cardsJson || '[]').length; } catch (e) {}
-          el.className += ' w-28 h-36 rounded-xl card-back flex flex-col items-center justify-center text-center p-2';
+          el.className += (item.seqDeck ? ' w-[210px] h-[280px] ' : ' w-28 h-36 ') + 'rounded-xl card-back flex flex-col items-center justify-center text-center p-2';
           el.innerHTML = `<div class="text-xs font-bold text-white">${item.label || 'Deck'}</div><div class="mt-1 px-2 py-0.5 rounded-full bg-black/60 text-amber-300 font-mono text-xs">${count}</div>`;
+          const me = state.players[state.userId];
+          if (item.seqDeck) {
+            const hasBots = Object.values(state.players).some(p => p.isBot);
+            const showDealBtn = !!(isHost() && !(me && me.seqDealt));
+            let dealBottomOffset = 0;
+
+            if (showDealBtn) {
+              const dealBtn = document.createElement('button');
+              dealBtn.type = 'button';
+              dealBtn.id = 'btn-seq-deal';
+              dealBtn.textContent = 'Deal Hand';
+              dealBtn.className = 'w-[150px] py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-sm shadow-xl border-2 border-emerald-200 transition cursor-pointer';
+              dealBtn.style.position = 'absolute';
+              dealBtn.style.top = 'calc(100% + 6px)';
+              dealBtn.style.left = '50%';
+              dealBtn.style.transform = 'translateX(-50%)';
+              dealBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__dealSequenceHand === 'function') window.__dealSequenceHand(); };
+              el.appendChild(dealBtn);
+              dealBottomOffset = 62;
+            } else if (isHost()) {
+              const sec = Number(state.roomMeta.turnTimerSec) || 0;
+              const timerBtn = document.createElement('button');
+              timerBtn.type = 'button';
+              timerBtn.id = 'btn-seq-timer';
+              timerBtn.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Timer: Off';
+              timerBtn.className = 'w-[150px] py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-xs shadow-xl transition cursor-pointer';
+              timerBtn.style.position = 'absolute';
+              timerBtn.style.top = 'calc(100% + 6px)';
+              timerBtn.style.left = '50%';
+              timerBtn.style.transform = 'translateX(-50%)';
+              timerBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openTimerModal === 'function') window.__openTimerModal(); };
+              el.appendChild(timerBtn);
+              dealBottomOffset = 58;
+            }
+
+            if (hasBots) {
+              const spd = state.roomMeta.botSpeed || 'normal';
+              const spdLabel = spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal');
+              const speedBtn = document.createElement('button');
+              speedBtn.type = 'button';
+              speedBtn.id = 'btn-seq-bot-speed';
+              speedBtn.textContent = `🤖 ${spdLabel}`;
+              speedBtn.className = 'w-[143px] py-2.5 px-3 rounded-lg bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-xs shadow-lg cursor-pointer';
+              speedBtn.style.position = 'absolute';
+              speedBtn.style.top = `calc(100% + ${dealBottomOffset + 8}px)`;
+              speedBtn.style.left = '50%';
+              speedBtn.style.transform = 'translateX(-50%)';
+              speedBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openBotSpeedModal === 'function') window.__openBotSpeedModal(); };
+              el.appendChild(speedBtn);
+            }
+          }
         } else if (item.type === 'chip') {
           el.className += ' w-[72px] h-[72px] rounded-full border-4 border-white shadow-xl flex items-center justify-center text-white font-bold';
           el.style.backgroundColor = item.color || '#ef4444';
@@ -1429,9 +1569,25 @@ window.__firebase_config = {
       if (board && state.roomMeta.seqBoardFullActive && isSequenceBoardFull() && !state.roomMeta.seqWinner && !state.roomMeta.seqDraw && drawn.length > 0) {
         const nextDraws = (state.roomMeta.seqFullBoardDraws || 0) + drawn.length;
         if (nextDraws >= 3) {
-          await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: nextDraws, seqDraw: true, seqWinner: 'DRAW' });
-          playSadDrawSound();
-          await logActivity('🤝 Game ended in a DRAW — no One-Eyed Jack removal within 3 draws after the board filled.');
+          if (state.roomMeta.seqTiebreakerMode) {
+            const chipsNow = Object.values(state.items).filter(i => i.type === 'chip' && typeof i.seqR === 'number');
+            const tb = resolveMostSquaresTiebreaker(state.players, chipsNow);
+            if (tb.isDraw) {
+              await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: nextDraws, seqDraw: true, seqWinner: 'DRAW', seqTiebreakerSummary: tb.summary });
+              playSadDrawSound();
+              await logActivity(`🤝 Tiebreaker ended in a DRAW (${tb.summary}).`);
+            } else {
+              const winners = Object.values(state.players).filter(p => (p.teamColor || p.color) === tb.winnerColor);
+              await Promise.all(winners.map(p => dbUpdate(playerDoc(state.roomCode, p.id), { seqWins: (p.seqWins || 0) + 1 })));
+              await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: nextDraws, seqWinner: tb.winnerName, seqTiebreakerSummary: tb.summary });
+              playMatchWinSound();
+              await logActivity(`🏆 Tiebreaker won by ${tb.winnerName} with ${tb.maxCount} squares (${tb.summary})!`);
+            }
+          } else {
+            await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: nextDraws, seqDraw: true, seqWinner: 'DRAW' });
+            playSadDrawSound();
+            await logActivity('🤝 Game ended in a DRAW — no One-Eyed Jack removal within 3 draws after the board filled.');
+          }
         } else {
           await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: nextDraws });
           await logActivity(`⚠️ Post-fill draw ${nextDraws}/3 looking for a One-Eyed Jack removal.`);
@@ -1451,8 +1607,8 @@ window.__firebase_config = {
     function renderHand() {
       const box = $('hand-cards'); $('hand-count').textContent = state.myHand.length; if (!box) return;
       const board = getSequenceBoard(), isMyTurn = state.roomMeta.turnPlayerId === state.userId;
-      const handEndBtn = $('btn-hand-end-turn');
-      if (handEndBtn) handEndBtn.classList.toggle('hidden', !(board && isMyTurn && !state.roomMeta.seqWinner));
+      const endTurnBar = $('hand-end-turn-bar');
+      if (endTurnBar) endTurnBar.classList.toggle('hidden', !(board && isMyTurn && !state.roomMeta.seqWinner));
       if (!state.myHand.length) {
         box.className = 'h-10 px-3 py-1.5 flex items-center gap-2 overflow-x-auto';
         box.innerHTML = `<div class="text-xs text-slate-400 italic">${board ? 'Click Deal Hand above to get your starting Sequence cards.' : 'Your hand is empty.'}</div>`; return;
@@ -1478,12 +1634,22 @@ window.__firebase_config = {
             if (dead && state.roomMeta.turnPlayerId === state.userId) {
               if (state.roomMeta.seqDeadExchangedThisTurn) { await showModal({ title: 'Dead Card', desc: 'Already exchanged a dead card this turn.', confirmText: 'OK', cancelText: '' }); return; }
               if (await showModal({ title: `Exchange Dead Card (${piece.rank}${piece.suit})?`, desc: 'Discard and draw a replacement?', confirmText: 'Exchange', cancelText: 'Keep' })) {
-                const label = `${piece.rank}${piece.suit}`; state.myHand.splice(idx, 1); state.selectedHandIdx = null;
+                const label = `${piece.rank}${piece.suit}`;
+                const targetHandSize = getSequenceHandSize(Math.max(2, Object.keys(state.players).length));
+                state.myHand.splice(idx, 1);
+                state.selectedHandIdx = null;
                 const me = state.players[state.userId] || {};
                 await dbUpdate(playerDoc(state.roomCode, state.userId), { discardPile: [...(me.discardPile || []), label] });
                 await dbUpdate(roomDoc(state.roomCode), { seqDeadExchangedThisTurn: true });
-                const deck = getSequenceDeck(); if (deck) await drawFromDeck(deck.id, 1, true);
-                await logActivity(`${state.playerName} exchanged dead card ${label}`); renderHand(); renderItems();
+                const deck = getSequenceDeck();
+                if (deck) {
+                  const needed = Math.max(0, targetHandSize - state.myHand.length);
+                  if (needed > 0) await drawFromDeck(deck.id, needed, true);
+                }
+                const syncedHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
+                await dbUpdate(roomDoc(state.roomCode), { seqHands: syncedHands });
+                await logActivity(`${state.playerName} exchanged dead card ${label}`);
+                renderHand(); renderItems();
               }
               return;
             }
@@ -1569,10 +1735,29 @@ window.__firebase_config = {
       const pCount = Object.keys(state.players).length;
       const tCount = computeTeamPaletteForCount(Math.max(1, pCount)).length;
       $('seq-win-goal').textContent = pCount > 3 ? `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win (${tCount}-Team)` : `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win`;
-      $('btn-seq-deal').classList.toggle('hidden', !isHost() || !!(me && me.seqDealt));
+      const dealEl = $('btn-seq-deal'); if (dealEl) dealEl.classList.toggle('hidden', !isHost() || !!(me && me.seqDealt));
+      const hasBots = Object.values(state.players).some(p => p.isBot);
+      const speedBtn = $('btn-seq-bot-speed');
+      if (speedBtn) {
+        const spd = meta.botSpeed || 'normal';
+        const spdLabel = spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal');
+        speedBtn.textContent = `🤖 Speed: ${spdLabel}`;
+        speedBtn.classList.toggle('hidden', !hasBots);
+      }
       $('btn-seq-end-turn').classList.toggle('hidden', !isMyTurn || !!meta.seqWinner);
       const anyDealt = Object.values(state.players).some(p => p.seqDealt);
-      $('btn-seq-assign-teams').classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt));
+      const dock = $('seq-right-dock');
+      if (dock) dock.classList.toggle('hidden', !board);
+      const leftAssign = $('seq-left-assign-dock');
+      if (leftAssign) leftAssign.classList.toggle('hidden', !board);
+      const assignBtn = $('btn-seq-assign-teams');
+      if (assignBtn) assignBtn.classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt));
+      const tbBtn = $('btn-seq-tiebreaker');
+      if (tbBtn) {
+        const enabled = !!meta.seqTiebreakerMode;
+        tbBtn.textContent = `Tiebreaker: ${enabled ? 'ON' : 'OFF'}`;
+        tbBtn.classList.toggle('hidden', !(isHost() && !anyDealt));
+      }
       const tBtn = $('btn-seq-timer');
       if (tBtn) {
         const sec = Number(meta.turnTimerSec) || 0;
@@ -1586,8 +1771,8 @@ window.__firebase_config = {
       if ((!winner && !isDraw) || !board || state.seqWinDismissed || !state.roomCode) { modal.classList.add('hidden'); return; }
       if (isDraw) {
         $('seq-win-title').textContent = '🤝 Game Over — Draw!';
-        $('seq-win-desc').textContent = 'No winner — the board is full.';
-        $('seq-win-sub').textContent = 'No One-Eyed Jack removal occurred within 3 draws.';
+        $('seq-win-desc').textContent = state.roomMeta.seqTiebreakerSummary ? `Tiebreaker tied (${state.roomMeta.seqTiebreakerSummary}).` : 'No winner — the board is full.';
+        $('seq-win-sub').textContent = state.roomMeta.seqTiebreakerSummary ? 'Most colored squares mode was tied.' : 'No One-Eyed Jack removal occurred within 3 draws.';
       } else {
         const goal = state.roomMeta.seqSetsToWin || 2;
         $('seq-win-title').textContent = '🏆 Sequence Match Won!';
@@ -1613,10 +1798,10 @@ window.__firebase_config = {
       }
       const mainEl = $('turn-banner-main'), subEl = $('turn-banner-sub');
       if (isMe) {
-        banner.className = 'pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#0e1f19]/90 backdrop-blur-md border-2 border-emerald-400/90 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[145px] sm:max-w-[230px]';
+        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#064e3b]/95 backdrop-blur-md border-2 border-emerald-300 shadow-xl text-left w-32 sm:w-40 my-turn-active';
         mainEl.textContent = "It's your turn."; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-emerald-300 leading-tight'; subEl.classList.add('hidden');
       } else {
-        banner.className = 'pointer-events-none absolute top-2 right-2 sm:top-4 sm:right-4 z-30 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#151a22]/90 backdrop-blur-md border-2 border-amber-400/70 shadow-2xl text-left min-w-0 sm:min-w-[170px] max-w-[145px] sm:max-w-[230px]';
+        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#151a22]/92 backdrop-blur-md border-2 border-amber-400/75 shadow-xl text-left w-32 sm:w-40';
         mainEl.textContent = `${list[curIdx].name}'s Turn`; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-white leading-tight truncate';
         if (list.length > 1) { const next = list[(curIdx + 1) % list.length]; subEl.textContent = `Up next: ${next.id === state.userId ? 'You' : next.name}`; subEl.classList.remove('hidden'); }
         else subEl.classList.add('hidden');
@@ -1641,11 +1826,10 @@ window.__firebase_config = {
       $('pause-btn-label').textContent = paused ? 'Resume' : 'Pause';
       $('paused-overlay').classList.toggle('hidden', !paused);
       $('btn-resume-overlay').classList.toggle('hidden', !host);
-      $('btn-toggle-dead-draw').classList.toggle('hidden', !isSeq);
+      const deadBtn = $('btn-toggle-dead-draw'); if (deadBtn) deadBtn.classList.toggle('hidden', !isSeq);
       $('btn-room-invite').classList.toggle('hidden', !host);
       $('btn-seq-timer').classList.toggle('hidden', !host);
-      $('btn-seq-chip-view').classList.toggle('hidden', !isSeq);
-      $('btn-seq-chip-style').classList.toggle('hidden', !isSeq);
+
     }
 
     function renderActivityLog() {
@@ -1666,9 +1850,9 @@ window.__firebase_config = {
       if (board) {
         const isMobile = r.width < 640;
         const topClear = isMobile ? 64 : 30;
-        const cw = (board.w || 1349) + 320, ch = (board.h || 1349) + topClear + 30;
+        const cw = (board.w || 1349) + 520, ch = (board.h || 1349) + topClear + 48;
         state.zoom = Math.max(0.22, Math.min(1.05, Math.min((r.width - 24) / cw, (r.height - 24) / ch)));
-        state.panX = Math.round((r.width - cw * state.zoom) / 2 + 160 * state.zoom - board.x * state.zoom);
+        state.panX = Math.round((r.width - cw * state.zoom) / 2 + 270 * state.zoom - board.x * state.zoom);
         state.panY = Math.round((r.height - ch * state.zoom) / 2 + topClear * state.zoom - board.y * state.zoom);
       } else { state.zoom = 1; state.panX = Math.round(r.width / 2 - 1200); state.panY = Math.round(r.height / 2 - 800); }
       applyTransform();
@@ -1842,7 +2026,7 @@ window.__firebase_config = {
           } else await logActivity(`🤖 ${latestBot.name} took their turn.`);
           if (state.roomCode === roomAtStart && state.roomMeta.restartNonce === nonceAtStart && !state.roomMeta.seqWinner && state.roomMeta.turnPlayerId === activeId) await advanceTurn();
         } catch (e) { if (state.botBusyTurnKey === turnKey) state.botBusyTurnKey = ''; }
-      }, 900);
+      }, state.roomMeta.botSpeed === 'superfast' ? 120 : (state.roomMeta.botSpeed === 'fast' ? 350 : 900));
     }
 
     // Invite Modal
@@ -1951,7 +2135,7 @@ window.__firebase_config = {
             }
           }
           if (isCreate || !snap.exists()) {
-            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
+            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqTiebreakerMode: false, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
           }
         } else {
           localStore.room = { surface: 'felt', activeGame: preset, hostId: state.userId, paused: false, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqSetsToWin: 2, seqLastCard: '—', seqWinner: '' };
@@ -2064,10 +2248,10 @@ window.__firebase_config = {
 
       if (preset === 'sequence') {
         const timerSec = await showModal({ title: 'Sequence — Turn Timer', desc: 'Timer starts after dealing (3-color teams enabled):', choices: [{ label: 'Off', value: 0, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' }, { label: '20s', value: 20 }, { label: '30s', value: 30 }, { label: '40s', value: 40 }] });
-        await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'sequence', paused: false, pausedAt: null, restartNonce: nextNonce, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: getSequenceSetsToWin(list.length, true), seqLastCard: '—', seqPlayedThisTurn: false, seqPlayedAt: null, seqDeadExchangedThisTurn: false, seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, turnTimerSec: Number(timerSec) || 0, turnStartedAt: 0, turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
+        await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'sequence', paused: false, pausedAt: null, restartNonce: nextNonce, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: getSequenceSetsToWin(list.length, true), seqTiebreakerMode: false, seqLastCard: '—', seqPlayedThisTurn: false, seqPlayedAt: null, seqDeadExchangedThisTurn: false, seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, turnTimerSec: Number(timerSec) || 0, turnStartedAt: 0, turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
         const bx = 500, by = 120;
         await dbSet(itemDoc(state.roomCode, 'seq_board'), { type: 'sequence_board', x: bx, y: by, w: 1349, h: 1349, z: 1, locked: true });
-        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'Sequence Deck', x: bx - 150, y: by + 620, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
+        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'Sequence Deck', x: bx - 245, y: by + 260, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
         setTimeout(centerTable, 200);
       } else if (preset === 'catan') {
         await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'catan', paused: false, restartNonce: nextNonce, seqWinner: '', turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
@@ -2301,27 +2485,18 @@ window.__firebase_config = {
       if (mode === 'random') await applySequenceTeams('random');
       else if (mode === 'pick') openManualTeamAssignmentModal();
     });
-    on('btn-seq-timer', 'onclick', async () => {
+        on('btn-seq-tiebreaker', 'onclick', async () => {
       if (!isHost() || !state.roomCode) return;
-      const choice = await showModal({
-        title: 'Turn Timer (Midgame)',
-        desc: 'Turn the timer on or change its duration right now:',
-        choices: [
-          { label: 'Off', value: 0, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' },
-          { label: '20s', value: 20 },
-          { label: '30s', value: 30 },
-          { label: '40s', value: 40 }
-        ]
-      });
-      if (choice === null || choice === undefined) return;
-      const sec = Number(choice) || 0;
-      await dbUpdate(roomDoc(state.roomCode), {
-        turnTimerSec: sec,
-        turnStartedAt: sec > 0 ? Date.now() : 0
-      });
-      await logActivity(sec > 0 ? `⏱ Host turned on a ${sec}s turn timer.` : '⏱ Host turned off the turn timer.');
+      const anyDealt = Object.values(state.players).some(p => p.seqDealt);
+      if (anyDealt) {
+        showPresenceToast('Tiebreaker mode is locked once hands are dealt.');
+        return;
+      }
+      const next = !state.roomMeta.seqTiebreakerMode;
+      await dbUpdate(roomDoc(state.roomCode), { seqTiebreakerMode: next });
+      await logActivity(next ? '⚖️ Host enabled Most Squares tiebreaker mode.' : '⚖️ Host disabled Most Squares tiebreaker mode.');
     });
-    on('btn-seq-deal', 'onclick', async () => {
+        async function dealSequenceHands() {
       if (!isHost()) return;
       const deck = getSequenceDeck(); if (!deck) return;
       const playersList = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
@@ -2344,13 +2519,68 @@ window.__firebase_config = {
           await dbUpdate(playerDoc(state.roomCode, p.id), { seqDealt: true });
         }
       }
-      const roomPatch = { seqHands, seqDealNonce: dealNonce, seqDealAt: Date.now() };
+      const starter = playersList[Math.floor(Math.random() * playersList.length)];
+      const roomPatch = {
+        seqHands,
+        seqDealNonce: dealNonce,
+        seqDealAt: Date.now(),
+        turnPlayerId: starter ? starter.id : state.roomMeta.turnPlayerId,
+        turnNumber: (state.roomMeta.turnNumber || 1) + 1
+      };
       const activePlayer = state.players[state.roomMeta.turnPlayerId];
       if (activePlayer && !activePlayer.isBot) roomPatch.turnStartedAt = Date.now();
       await dbUpdate(roomDoc(state.roomCode), roomPatch);
       await logActivity(`🃏 ${state.playerName} shuffled and dealt ${n} cards to all ${playersList.length} players.`);
       renderHand();
-    });
+    }
+    window.__dealSequenceHand = dealSequenceHands;
+    async function openTimerModal() {
+      if (!isHost() || !state.roomCode) return;
+      const choice = await showModal({
+        title: 'Turn Timer (Midgame)',
+        desc: 'Turn the timer on or change its duration right now:',
+        choices: [
+          { label: 'Off', value: 0, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' },
+          { label: '20s', value: 20 },
+          { label: '30s', value: 30 },
+          { label: '40s', value: 40 }
+        ]
+      });
+      if (choice === null || choice === undefined) return;
+      const sec = Number(choice) || 0;
+      await dbUpdate(roomDoc(state.roomCode), {
+        turnTimerSec: sec,
+        turnStartedAt: sec > 0 ? Date.now() : 0
+      });
+      await logActivity(sec > 0 ? `⏱ Host turned on a ${sec}s turn timer.` : '⏱ Host turned off the turn timer.');
+    }
+    window.__openTimerModal = openTimerModal;
+
+    async function openBotSpeedModal() {
+      if (!state.roomCode) return;
+      const choice = await showModal({
+        title: 'AI Bot Decision Speed',
+        desc: 'Adjust how quickly bots take their turns at any point:',
+        choices: [
+          { label: 'Normal', value: 'normal', cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' },
+          { label: 'Fast', value: 'fast', cls: 'bg-sky-700 hover:bg-sky-600 text-white border-sky-500/60' },
+          { label: 'Superfast', value: 'superfast', cls: 'bg-emerald-700 hover:bg-emerald-600 text-white border-emerald-500/60' }
+        ]
+      });
+      if (!choice) return;
+      await dbUpdate(roomDoc(state.roomCode), { botSpeed: choice });
+      const label = choice === 'superfast' ? 'Superfast' : (choice === 'fast' ? 'Fast' : 'Normal');
+      await logActivity(`🤖 Bot decision speed set to ${label}.`);
+      renderSequenceHud();
+    }
+    window.__openBotSpeedModal = openBotSpeedModal;
+
+    on('btn-toggle-readme', 'onclick', () => $('readme-modal')?.classList.remove('hidden'));
+
+    on('btn-close-readme', 'onclick', () => $('readme-modal')?.classList.add('hidden'));
+    on('btn-done-readme', 'onclick', () => $('readme-modal')?.classList.add('hidden'));
+
+    on('btn-seq-deal', 'onclick', dealSequenceHands);
     on('btn-seq-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-hand-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); });
@@ -2358,40 +2588,6 @@ window.__firebase_config = {
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
     on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; if (!state.chimeMuted) playTurnChime(); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
-    on('btn-seq-chip-style', 'onclick', async () => {
-      const choice = await showModal({
-        title: 'Customize My Chips (Local Only)',
-        desc: 'Changes only your view — other players keep their own view.',
-        choices: [
-          { label: 'Bold (6px)', value: 'bold|6' },
-          { label: 'Thick (9px)', value: 'bold|9' },
-          { label: 'Glow Ring', value: 'glow|6', cls: 'bg-sky-700 hover:bg-sky-600 text-white border-sky-500/60' },
-          { label: 'Dashed Soft', value: 'soft|4', cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' }
-        ]
-      });
-      if (!choice) return;
-      const [style, px] = String(choice).split('|');
-      state.localChipStyle = style || 'bold';
-      state.localChipBorderPx = Number(px) || 6;
-      try {
-        localStorage.setItem('tabletop_local_chip_prefs_v1', JSON.stringify({
-          style: state.localChipStyle,
-          borderPx: state.localChipBorderPx
-        }));
-      } catch (e) {}
-      showPresenceToast('Updated your personal chip style.');
-      renderItems();
-    });
-    on('btn-seq-chip-view', 'onclick', () => {
-      const order = ['cell', 'solid'];
-      const labels = { cell: 'Chips: Full Cell', solid: 'Chips: Solid' };
-      const curIdx = order.indexOf(state.chipDisplayMode);
-      const next = order[(curIdx === -1 ? 0 : curIdx + 1) % order.length];
-      state.chipDisplayMode = next;
-      const b = $('btn-seq-chip-view');
-      if (b) b.textContent = labels[next];
-      renderAll();
-    });
     on('btn-toggle-edit', 'onclick', () => { state.editMode = !state.editMode; updateGameModeUI(); });
     on('btn-toggle-sidebar', 'onclick', () => { state.sidebarOpen = !state.sidebarOpen; $('sidebar').classList.toggle('hidden', !state.sidebarOpen); });
     ['add', 'dice', 'farkle', 'board', 'scores'].forEach(k => on(`btn-toggle-${k}`, 'onclick', () => {
