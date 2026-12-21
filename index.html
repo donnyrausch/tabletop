@@ -581,7 +581,7 @@ window.__firebase_config = {
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc,
-      collection, onSnapshot, getDoc
+      collection, onSnapshot, getDoc, getDocs
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const $ = (id) => document.getElementById(id);
@@ -812,6 +812,37 @@ window.__firebase_config = {
         });
       } catch (e) {}
     }
+    function playShuffleSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const count = 9;
+        for (let i = 0; i < count; i++) {
+          const t = now + i * 0.045;
+          const len = Math.floor(audioCtx.sampleRate * 0.035);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < len; j++) {
+            data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (len * 0.35));
+          }
+          const srcNode = audioCtx.createBufferSource();
+          srcNode.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1600 + (i % 3) * 450, t);
+          filter.Q.setValueAtTime(1.4, t);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          srcNode.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          srcNode.start(t);
+        }
+      } catch (e) {}
+    }
     function playUrgentBeep(rem) {
       if (state.chimeMuted) return;
       try {
@@ -1018,6 +1049,16 @@ window.__firebase_config = {
         state.myHand = []; state.selectedId = null; state.selectedHandIdx = null; state.pendingSeqPlay = null; state.movingChipId = null;
         state.autoEndTriggeredKey = ''; state.turnTimeoutTriggeredKey = ''; state.botBusyTurnKey = '';
         renderHand();
+      }
+      if (data.seqHands && typeof data.seqHands === 'object' && Array.isArray(data.seqHands[state.userId])) {
+        const synced = data.seqHands[state.userId];
+        const prevSig = JSON.stringify(state.myHand);
+        const nextSig = JSON.stringify(synced);
+        if (prevSig !== nextSig) {
+          state.myHand = synced.map(c => ({ ...c }));
+          playShuffleSound();
+          renderHand();
+        }
       }
       const vp = $('table-viewport');
       if (vp) { vp.classList.remove('surface-felt', 'surface-grid', 'surface-checker'); vp.classList.add(`surface-${state.roomMeta.surface || 'felt'}`); }
@@ -1507,7 +1548,7 @@ window.__firebase_config = {
       const pCount = Object.keys(state.players).length;
       const tCount = computeTeamPaletteForCount(Math.max(1, pCount)).length;
       $('seq-win-goal').textContent = pCount > 3 ? `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win (${tCount}-Team)` : `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win`;
-      $('btn-seq-deal').classList.toggle('hidden', !!(me && me.seqDealt));
+      $('btn-seq-deal').classList.toggle('hidden', !isHost() || !!(me && me.seqDealt));
       $('btn-seq-end-turn').classList.toggle('hidden', !isMyTurn || !!meta.seqWinner);
       const anyDealt = Object.values(state.players).some(p => p.seqDealt);
       $('btn-seq-assign-teams').classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt));
@@ -1829,13 +1870,22 @@ window.__firebase_config = {
         }
         state.roomCode = code; state.myHand = []; state.pendingSeqPlay = null; state.selectedHandIdx = null; state.editMode = preset === 'sandbox';
         state.prevPlayersSnapshot = null;
-        const totalSeats = Object.keys(state.players).length + (isCreate ? botCount : 0) + 1;
-        const assignedColor = pickBalancedTeamColor(state.players, totalSeats <= 3);
+        let existingMap = { ...state.players };
+        if (!useLocalFallback && !isCreate) {
+          try {
+            const pSnap = await getDocs(playersCol(code));
+            existingMap = {};
+            pSnap.forEach(d => { existingMap[d.id] = { id: d.id, ...d.data() }; });
+          } catch (e) {}
+        }
+        const totalSeats = Object.keys(existingMap).length + (isCreate ? botCount : 0) + 1;
+        const assignedColor = pickBalancedTeamColor(existingMap, totalSeats <= 3);
         state.playerColor = assignedColor;
         await dbSet(playerDoc(code, state.userId), { id: state.userId, name: state.playerName, color: assignedColor, teamColor: assignedColor, seqWins: 0, score: 0, discardPile: [], seqDealt: false, joinedAt: Date.now() });
-        const allAfterJoin = Object.values(state.players).some(p => p.id === state.userId)
-          ? Object.values(state.players)
-          : [...Object.values(state.players), { id: state.userId, color: assignedColor, teamColor: assignedColor, joinedAt: Date.now() }];
+        const baseList = Object.keys(existingMap).length ? Object.values(existingMap) : Object.values(state.players);
+        const allAfterJoin = baseList.some(p => p.id === state.userId)
+          ? baseList
+          : [...baseList, { id: state.userId, color: assignedColor, teamColor: assignedColor, joinedAt: Date.now() }];
         if (allAfterJoin.length > 3 && !state.roomMeta.seqTeamsLocked) {
           const rebalanced = assignBalancedTeamsForPlayers(allAfterJoin.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)), 'order');
           await Promise.all(rebalanced.map(({ player, color }) => dbUpdate(playerDoc(code, player.id), { teamColor: color, color })));
@@ -1970,7 +2020,10 @@ window.__firebase_config = {
         let idx = state.myHand.indexOf(card);
         if (idx === -1 && cardKey) idx = state.myHand.findIndex(c => cardKeyOf(c) === cardKey);
         if (idx !== -1) state.myHand.splice(idx, 1);
-        state.pendingSeqPlay = null; state.selectedHandIdx = null; state.movingChipId = null; renderHand();
+        state.pendingSeqPlay = null; state.selectedHandIdx = null; state.movingChipId = null;
+        const nextHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
+        await dbUpdate(roomDoc(state.roomCode), { seqHands: nextHands });
+        renderHand();
         const me = state.players[state.userId] || {};
         await dbUpdate(playerDoc(state.roomCode, state.userId), { discardPile: [...(me.discardPile || []), playedLabel] });
         const deck = getSequenceDeck(); if (deck) await drawFromDeck(deck.id, 1, true);
@@ -2139,10 +2192,32 @@ window.__firebase_config = {
       await logActivity(sec > 0 ? `⏱ Host turned on a ${sec}s turn timer.` : '⏱ Host turned off the turn timer.');
     });
     on('btn-seq-deal', 'onclick', async () => {
+      if (!isHost()) return;
       const deck = getSequenceDeck(); if (!deck) return;
-      const n = getSequenceHandSize(Math.max(2, Object.keys(state.players).length));
-      const dealt = await drawFromDeck(deck.id, n);
-      if (dealt > 0) { await dbUpdate(playerDoc(state.roomCode, state.userId), { seqDealt: true }); if (state.roomMeta.turnPlayerId === state.userId) await dbUpdate(roomDoc(state.roomCode), { turnStartedAt: Date.now() }); }
+      const playersList = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      if (!playersList.length) return;
+      const n = getSequenceHandSize(Math.max(2, playersList.length));
+      const seqHands = { ...(state.roomMeta.seqHands || {}) };
+      for (const p of playersList) {
+        let dealt = await drawCardsFromDeck(deck.id, n, state.avoidDeadDraws);
+        if (!dealt.length) dealt = await drawCardsFromDeck(deck.id, n, false);
+        if (p.id === state.userId) {
+          state.myHand = dealt;
+        }
+        seqHands[p.id] = dealt;
+        if (p.isBot) {
+          await dbUpdate(playerDoc(state.roomCode, p.id), { botHand: dealt, seqDealt: true });
+        } else {
+          await dbUpdate(playerDoc(state.roomCode, p.id), { seqDealt: true });
+        }
+      }
+      playShuffleSound();
+      const roomPatch = { seqHands };
+      const activePlayer = state.players[state.roomMeta.turnPlayerId];
+      if (activePlayer && !activePlayer.isBot) roomPatch.turnStartedAt = Date.now();
+      await dbUpdate(roomDoc(state.roomCode), roomPatch);
+      await logActivity(`🃏 ${state.playerName} shuffled and dealt ${n} cards to all ${playersList.length} players.`);
+      renderHand();
     });
     on('btn-seq-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-hand-end-turn', 'onclick', () => completeSequenceEndTurn(false));
