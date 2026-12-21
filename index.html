@@ -153,7 +153,14 @@
       text-shadow: 0 1px 0 rgba(255,255,255,0.65), 0 0 6px rgba(255,255,255,0.45);
       pointer-events: none;
     }
-    .seq-cell-owned {
+        .seq-chip-style-soft {
+      border-style: dashed !important;
+      opacity: 0.92;
+    }
+    .seq-chip-style-glow {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.55) !important;
+    }
+.seq-cell-owned {
       border: 6px solid #ffffff !important;
       outline: 2px solid rgba(255, 255, 255, 0.85);
       outline-offset: -8px;
@@ -348,6 +355,7 @@
         <button id="btn-seq-assign-teams" type="button" class="hidden px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-semibold text-[11px] transition">Everyone In — Assign Teams</button>
         <button id="btn-seq-timer" type="button" title="Configure or toggle the turn timer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-semibold text-[11px] transition">⏱ Timer: Off</button>
         <button id="btn-seq-chip-view" type="button" title="Cycle how covered Sequence spaces are shown" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-[11px] transition">Chips: Full Cell</button>
+        <button id="btn-seq-chip-style" type="button" title="Customize chips for your own screen only" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-semibold text-[11px] transition">🎨 My Chips</button>
         <button id="btn-seq-deal" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition">Deal Hand</button>
         <button id="btn-seq-end-turn" type="button" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] transition shadow">End Turn →</button>
       </div>
@@ -628,7 +636,7 @@ window.__firebase_config = {
       },
       players: {}, prevPlayersSnapshot: null, items: {}, logs: [], myHand: [],
       lastRestartNonce: 0, selectedId: null, selectedHandIdx: null,
-      pendingSeqPlay: null, movingChipId: null, avoidDeadDraws: true, chipDisplayMode: 'cell',
+      pendingSeqPlay: null, movingChipId: null, avoidDeadDraws: true, chipDisplayMode: 'cell', localChipBorderPx: 6, localChipStyle: 'bold',
       chimeMuted: false, lastChimeTurnKey: '', lastTurnBannerKey: '',
       lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '', lastSeqDealNonce: 0,
       autoEndTriggeredKey: '', turnTimeoutTriggeredKey: '',
@@ -1324,7 +1332,9 @@ window.__firebase_config = {
               cell.className = 'relative rounded-lg flex items-center justify-center font-black bg-amber-400 text-slate-950 text-sm';
               cell.innerHTML = '★ FREE';
             } else if (chip && mode === 'cell') {
-              cell.className = `relative rounded-lg flex items-center justify-center font-black seq-cell-owned ${chip.seqWin ? 'seq-cell-win' : ''} ${removable ? 'seq-cell-remove-target' : ''}`;
+              const styleCls = state.localChipStyle === 'soft' ? 'seq-chip-style-soft' : (state.localChipStyle === 'glow' ? 'seq-chip-style-glow' : '');
+              cell.className = `relative rounded-lg flex items-center justify-center font-black seq-cell-owned ${styleCls} ${chip.seqWin ? 'seq-cell-win' : ''} ${removable ? 'seq-cell-remove-target' : ''}`;
+              cell.style.borderWidth = `${Number(state.localChipBorderPx) || 6}px`;
               cell.style.backgroundColor = baseCol;
               cell.innerHTML = removable
                 ? `<span class="seq-cell-text">${val}</span><span class="absolute top-1 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-sm font-black flex items-center justify-center border border-white">✕</span>`
@@ -1626,6 +1636,10 @@ window.__firebase_config = {
       $('paused-overlay').classList.toggle('hidden', !paused);
       $('btn-resume-overlay').classList.toggle('hidden', !host);
       $('btn-toggle-dead-draw').classList.toggle('hidden', !isSeq);
+      $('btn-room-invite').classList.toggle('hidden', !host);
+      $('btn-seq-timer').classList.toggle('hidden', !host);
+      $('btn-seq-chip-view').classList.toggle('hidden', !isSeq);
+      $('btn-seq-chip-style').classList.toggle('hidden', !isSeq);
     }
 
     function renderActivityLog() {
@@ -1828,7 +1842,13 @@ window.__firebase_config = {
       $('invite-history-list').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (!state.inviteRecipients.includes(b.dataset.pick)) state.inviteRecipients.push(b.dataset.pick); renderInviteModal(); });
       $('invite-history-list').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const next = loadInviteHistory(); next.splice(Number(b.dataset.del), 1); saveInviteHistory(next); renderInviteModal(); });
     }
-    function openInviteModal() { $('invite-feedback').textContent = ''; renderInviteModal(); $('invite-modal').classList.remove('hidden'); }
+    function openInviteModal() {
+      if (state.roomCode && !isHost()) {
+        showPresenceToast('Only the host can invite players.');
+        return;
+      }
+      $('invite-feedback').textContent = ''; renderInviteModal(); $('invite-modal').classList.remove('hidden');
+    }
     on('btn-lobby-invite', 'onclick', openInviteModal); on('btn-room-invite', 'onclick', openInviteModal);
     on('btn-close-invite', 'onclick', () => $('invite-modal').classList.add('hidden'));
     on('btn-copy-invite-link', 'onclick', () => { copyTextFallback($('invite-link-input').value); $('invite-feedback').textContent = 'Join link copied!'; });
@@ -2305,6 +2325,30 @@ window.__firebase_config = {
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
     on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; if (!state.chimeMuted) playTurnChime(); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
+    on('btn-seq-chip-style', 'onclick', async () => {
+      const choice = await showModal({
+        title: 'Customize My Chips (Local Only)',
+        desc: 'Changes only your view — other players keep their own view.',
+        choices: [
+          { label: 'Bold (6px)', value: 'bold|6' },
+          { label: 'Thick (9px)', value: 'bold|9' },
+          { label: 'Glow Ring', value: 'glow|6', cls: 'bg-sky-700 hover:bg-sky-600 text-white border-sky-500/60' },
+          { label: 'Dashed Soft', value: 'soft|4', cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' }
+        ]
+      });
+      if (!choice) return;
+      const [style, px] = String(choice).split('|');
+      state.localChipStyle = style || 'bold';
+      state.localChipBorderPx = Number(px) || 6;
+      try {
+        localStorage.setItem('tabletop_local_chip_prefs_v1', JSON.stringify({
+          style: state.localChipStyle,
+          borderPx: state.localChipBorderPx
+        }));
+      } catch (e) {}
+      showPresenceToast('Updated your personal chip style.');
+      renderItems();
+    });
     on('btn-seq-chip-view', 'onclick', () => {
       const order = ['cell', 'solid'];
       const labels = { cell: 'Chips: Full Cell', solid: 'Chips: Solid' };
@@ -2378,6 +2422,13 @@ window.__firebase_config = {
       } else { if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.add('hidden'); }
     }, 250);
 
+    try {
+      const savedPrefs = JSON.parse(localStorage.getItem('tabletop_local_chip_prefs_v1') || 'null');
+      if (savedPrefs) {
+        if (savedPrefs.style) state.localChipStyle = savedPrefs.style;
+        if (savedPrefs.borderPx) state.localChipBorderPx = Number(savedPrefs.borderPx) || 6;
+      }
+    } catch (e) {}
     try {
       const params = new URLSearchParams(window.location.search);
       const urlRoom = (params.get('room') || '').trim().toUpperCase().slice(0, 8);
