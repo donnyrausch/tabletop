@@ -1134,7 +1134,17 @@ window.__firebase_config = {
       const nonce = state.roomMeta.restartNonce;
       if (!code) return;
 
-      const chips = Object.values(state.items).filter(i => i.type === 'chip' && typeof i.seqR === 'number');
+      const baseChips = Object.values(state.items).filter(i => i.type === 'chip' && typeof i.seqR === 'number');
+      const chips = [...baseChips];
+      if (state.pendingSeqPlay && state.roomMeta.turnPlayerId === state.userId) {
+        if (state.pendingSeqPlay.action === 'place' && state.pendingSeqPlay.chipData) {
+          chips.push({ id: state.pendingSeqPlay.chipId || 'pending_chip', ...state.pendingSeqPlay.chipData });
+        } else if (state.pendingSeqPlay.action === 'remove' && state.pendingSeqPlay.removedChip) {
+          const remId = state.pendingSeqPlay.removedChip.id;
+          const idx = chips.findIndex(ch => ch.id === remId);
+          if (idx !== -1) chips.splice(idx, 1);
+        }
+      }
       const colors = [...new Set(chips.map(ch => ch.color))];
       const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
       const isCorner = (r, c) => (r === 0 || r === 9) && (c === 0 || c === 9);
@@ -1165,7 +1175,7 @@ window.__firebase_config = {
       }
 
       if (state.roomCode !== code || state.roomMeta.restartNonce !== nonce) return;
-      await Promise.all(chips.map(ch => !!ch.seqWin !== winChipIds.has(ch.id) ? dbUpdate(itemDoc(code, ch.id), { seqWin: winChipIds.has(ch.id) }) : Promise.resolve()));
+      await Promise.all(baseChips.map(ch => !!ch.seqWin !== winChipIds.has(ch.id) ? dbUpdate(itemDoc(code, ch.id), { seqWin: winChipIds.has(ch.id) }) : Promise.resolve()));
       if (state.roomCode !== code || state.roomMeta.restartNonce !== nonce) return;
 
       const patch = { seqCounts };
@@ -1192,8 +1202,6 @@ window.__firebase_config = {
     async function undoPendingSeqPlay() {
       const p = state.pendingSeqPlay; if (!p) return;
       state.pendingSeqPlay = null; state.movingChipId = null;
-      if (p.action === 'place' && p.chipId) await dbDelete(itemDoc(state.roomCode, p.chipId));
-      else if (p.action === 'remove' && p.removedChip) { const copy = { ...p.removedChip }; const id = copy.id; delete copy.id; await dbSet(itemDoc(state.roomCode, id), copy); }
       await dbUpdate(roomDoc(state.roomCode), { seqPlayedThisTurn: false, seqPlayedAt: null, seqLastCard: p.prevLastCard || '—' });
       await evaluateSequenceWins();
     }
@@ -1202,29 +1210,25 @@ window.__firebase_config = {
       const board = getSequenceBoard();
       if (!board || state.roomMeta.seqWinner || state.roomMeta.paused || state.roomMeta.turnPlayerId !== state.userId) return;
       const val = SEQUENCE_LAYOUT[r][c];
-      if (val === 'FREE' || getChipAt(r, c)) return;
-      if (state.movingChipId && state.pendingSeqPlay) {
-        const chip = state.items[state.movingChipId], card = state.pendingSeqPlay.card;
-        if (!chip || !card || (!isTwoEyedJack(card) && `${card.rank}${card.suit}` !== val)) return;
+      const stagedPlace = (state.pendingSeqPlay && state.pendingSeqPlay.action === 'place') ? state.pendingSeqPlay : null;
+      const occupied = !!getChipAt(r, c) || (stagedPlace && stagedPlace.chipData && stagedPlace.chipData.seqR === r && stagedPlace.chipData.seqC === c);
+      if (val === 'FREE' || occupied) return;
+      if (state.movingChipId && stagedPlace) {
+        const card = stagedPlace.card;
+        if (!card || (!isTwoEyedJack(card) && `${card.rank}${card.suit}` !== val)) return;
         const pos = getSeqCellChipCoords(board, r, c);
-        await dbUpdate(itemDoc(state.roomCode, chip.id), { x: pos.x, y: pos.y, seqR: r, seqC: c });
+        stagedPlace.chipData = { ...stagedPlace.chipData, x: pos.x, y: pos.y, seqR: r, seqC: c };
         state.movingChipId = null; await evaluateSequenceWins(); renderItems(); return;
       }
       if (state.selectedHandIdx === null) return;
       const card = state.myHand[state.selectedHandIdx];
       if (!card || card.kind !== 'card' || isOneEyedJack(card) || (!isTwoEyedJack(card) && `${card.rank}${card.suit}` !== val)) return;
       const prevLastCard = state.pendingSeqPlay ? state.pendingSeqPlay.prevLastCard : (state.roomMeta.seqLastCard || '—');
-      if (state.pendingSeqPlay) await undoPendingSeqPlay();
       const chipId = genId('chip'), pos = getSeqCellChipCoords(board, r, c), playedLabel = cardKeyOf(card);
-      await dbSet(itemDoc(state.roomCode, chipId), { type: 'chip', color: getMyTeamColor(), label: '', x: pos.x, y: pos.y, rot: 0, z: 25, locked: true, seqR: r, seqC: c, seqWin: false });
-      state.pendingSeqPlay = { action: 'place', chipId, card, cardKey: playedLabel, playedLabel, prevLastCard };
+      const chipData = { type: 'chip', color: getMyTeamColor(), label: '', x: pos.x, y: pos.y, rot: 0, z: 25, locked: true, seqR: r, seqC: c, seqWin: false };
+      state.pendingSeqPlay = { action: 'place', chipId, chipData, card, cardKey: playedLabel, playedLabel, prevLastCard };
       state.selectedHandIdx = null; state.movingChipId = null;
-      const roomPatch = { seqLastCard: `${playedLabel} (${state.playerName})`, seqPlayedThisTurn: true, seqPlayedAt: Date.now() };
-      if (isTwoEyedJack(card)) {
-        roomPatch.seqJackAlert = { id: genId('jalert'), kind: 'wild', actorName: state.playerName, color: getMyTeamColor(), cardLabel: playedLabel };
-        showJackAlert('wild', state.playerName, getMyTeamColor(), playedLabel);
-      }
-      await dbUpdate(roomDoc(state.roomCode), roomPatch);
+      await dbUpdate(roomDoc(state.roomCode), { seqPlayedThisTurn: true, seqPlayedAt: Date.now() });
       await evaluateSequenceWins(); renderHand(); renderItems();
     }
 
@@ -1234,20 +1238,10 @@ window.__firebase_config = {
       const selCard = state.selectedHandIdx !== null ? state.myHand[state.selectedHandIdx] : null, myColor = getMyTeamColor();
       if (selCard && isOneEyedJack(selCard) && chip.color !== myColor && !chip.seqWin) {
         const prevLastCard = state.pendingSeqPlay ? state.pendingSeqPlay.prevLastCard : (state.roomMeta.seqLastCard || '—');
-        if (state.pendingSeqPlay) await undoPendingSeqPlay();
         const removedCopy = { ...chip }, playedLabel = cardKeyOf(selCard);
-        await dbDelete(itemDoc(state.roomCode, chip.id));
-        if (state.roomMeta.seqFullBoardDraws || state.roomMeta.seqBoardFullActive) await dbUpdate(roomDoc(state.roomCode), { seqFullBoardDraws: 0, seqBoardFullActive: false });
         state.pendingSeqPlay = { action: 'remove', removedChip: removedCopy, card: selCard, cardKey: playedLabel, playedLabel, prevLastCard };
         state.selectedHandIdx = null;
-        const removedColor = removedCopy.color || '#ef4444';
-        await dbUpdate(roomDoc(state.roomCode), {
-          seqLastCard: `${playedLabel} Remove (${state.playerName})`,
-          seqPlayedThisTurn: true,
-          seqPlayedAt: Date.now(),
-          seqJackAlert: { id: genId('jalert'), kind: 'remove', actorName: state.playerName, color: removedColor, cardLabel: playedLabel }
-        });
-        showJackAlert('remove', state.playerName, removedColor, playedLabel);
+        await dbUpdate(roomDoc(state.roomCode), { seqPlayedThisTurn: true, seqPlayedAt: Date.now() });
         await evaluateSequenceWins(); renderHand(); renderItems(); return;
       }
       if (state.pendingSeqPlay && state.pendingSeqPlay.action === 'place' && state.pendingSeqPlay.chipId === chip.id) {
@@ -1288,13 +1282,20 @@ window.__firebase_config = {
 
       const seqChipMap = new Map();
       const floatingItems = [];
+      const staged = (board && isMyTurn && state.pendingSeqPlay) ? state.pendingSeqPlay : null;
+      const stagedRemovedId = (staged && staged.action === 'remove' && staged.removedChip) ? staged.removedChip.id : null;
       Object.values(state.items).sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(item => {
         if (board && item.type === 'chip' && typeof item.seqR === 'number' && typeof item.seqC === 'number') {
+          if (item.id === stagedRemovedId) return;
           seqChipMap.set(`${item.seqR},${item.seqC}`, item);
         } else {
           floatingItems.push(item);
         }
       });
+      if (staged && staged.action === 'place' && staged.chipData) {
+        const cd = staged.chipData;
+        seqChipMap.set(`${cd.seqR},${cd.seqC}`, { id: staged.chipId || 'pending_chip', ...cd, _staged: true });
+      }
 
       floatingItems.forEach(item => {
         const el = document.createElement('div');
@@ -1858,11 +1859,38 @@ window.__firebase_config = {
       if (useLocalFallback) return;
       try { await ensureAuth(); } catch (e) {}
       let checked = false;
-      state.waitingUnsub = onSnapshot(roomDoc(clean), (snap) => {
-        const ready = snap.exists() && !!snap.data().hostId;
+      state.waitingUnsub = onSnapshot(roomDoc(clean), async (snap) => {
+        const rData = snap.exists() ? snap.data() : null;
+        const ready = !!(rData && rData.hostId);
+        let inProgress = false;
+        if (ready) {
+          try {
+            const pSnap = await getDocs(playersCol(clean));
+            const pMap = {};
+            pSnap.forEach(d => { pMap[d.id] = d.data(); });
+            inProgress = isGameInProgress(rData, pMap);
+          } catch (e) {}
+        }
+        if (inProgress) {
+          $('waiting-title').textContent = 'Game in progress.';
+          $('waiting-desc').textContent = 'A game is already in progress in this room. You cannot join until the match ends.';
+          $('btn-waiting-join-now').classList.add('hidden');
+          return;
+        }
         if (!checked) { checked = true; if (ready) { $('waiting-title').textContent = 'Host is ready!'; $('btn-waiting-join-now').classList.remove('hidden'); if (!fromInviteLink) enterNow(); } return; }
         if (ready) enterNow();
       });
+    }
+
+    function isGameInProgress(roomData, playersMap) {
+      if (!roomData) return false;
+      const hasWinner = !!(roomData.seqWinner && roomData.seqWinner !== 'DRAW');
+      const isDraw = !!roomData.seqDraw;
+      if (hasWinner || isDraw) return false;
+      const anyDealt = Object.values(playersMap || {}).some(p => !!p.seqDealt);
+      const anyPlayed = !!(roomData.seqLastCard && roomData.seqLastCard !== '—');
+      const turnStarted = (roomData.turnNumber || 1) > 1 || !!roomData.seqPlayedThisTurn;
+      return !!(roomData.seqTeamsLocked || anyDealt || anyPlayed || turnStarted);
     }
 
     async function joinRoom(code, isCreate = false, preset = 'sandbox', botCount = 0, botDifficulty = 'medium') {
@@ -1871,6 +1899,20 @@ window.__firebase_config = {
         if (!useLocalFallback) {
           const snap = await getDoc(roomDoc(code));
           if (!isCreate && !snap.exists()) { const st = $('lobby-status'); st.textContent = `Room "${code}" not found.`; st.classList.remove('hidden'); return; }
+          if (!isCreate && snap.exists()) {
+            const rData = snap.data() || {};
+            let pMap = {};
+            try {
+              const pSnap = await getDocs(playersCol(code));
+              pSnap.forEach(d => { pMap[d.id] = d.data(); });
+            } catch (e) {}
+            if (isGameInProgress(rData, pMap)) {
+              const st = $('lobby-status');
+              st.textContent = `A game is already in progress in room "${code}". Wait for the current match to finish or create a new room.`;
+              st.classList.remove('hidden');
+              return;
+            }
+          }
           if (isCreate || !snap.exists()) {
             await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
           }
@@ -2026,17 +2068,42 @@ window.__firebase_config = {
     async function completeSequenceEndTurn(isAuto = false) {
       if (state.roomMeta.seqWinner || state.roomMeta.paused || state.roomMeta.turnPlayerId !== state.userId) return;
       if (state.pendingSeqPlay) {
-        const { card, cardKey, playedLabel } = state.pendingSeqPlay;
+        const stagedPlay = state.pendingSeqPlay;
+        const { action, chipId, chipData, removedChip, card, cardKey, playedLabel } = stagedPlay;
         let idx = state.myHand.indexOf(card);
         if (idx === -1 && cardKey) idx = state.myHand.findIndex(c => cardKeyOf(c) === cardKey);
         if (idx !== -1) state.myHand.splice(idx, 1);
         state.pendingSeqPlay = null; state.selectedHandIdx = null; state.movingChipId = null;
-        const nextHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
-        await dbUpdate(roomDoc(state.roomCode), { seqHands: nextHands });
-        renderHand();
+
+        const roomPatch = {
+          seqHands: { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] },
+          seqPlayedThisTurn: false,
+          seqPlayedAt: null
+        };
+        if (action === 'place' && chipData) {
+          await dbSet(itemDoc(state.roomCode, chipId || genId('chip')), chipData);
+          roomPatch.seqLastCard = `${playedLabel} (${state.playerName})`;
+          if (isTwoEyedJack(card)) {
+            roomPatch.seqJackAlert = { id: genId('jalert'), kind: 'wild', actorName: state.playerName, color: chipData.color || getMyTeamColor(), cardLabel: playedLabel };
+            showJackAlert('wild', state.playerName, chipData.color || getMyTeamColor(), playedLabel);
+          }
+        } else if (action === 'remove' && removedChip) {
+          await dbDelete(itemDoc(state.roomCode, removedChip.id));
+          if (state.roomMeta.seqFullBoardDraws || state.roomMeta.seqBoardFullActive) {
+            roomPatch.seqFullBoardDraws = 0;
+            roomPatch.seqBoardFullActive = false;
+          }
+          const removedColor = removedChip.color || '#ef4444';
+          roomPatch.seqLastCard = `${playedLabel} Remove (${state.playerName})`;
+          roomPatch.seqJackAlert = { id: genId('jalert'), kind: 'remove', actorName: state.playerName, color: removedColor, cardLabel: playedLabel };
+          showJackAlert('remove', state.playerName, removedColor, playedLabel);
+        }
+        await dbUpdate(roomDoc(state.roomCode), roomPatch);
         const me = state.players[state.userId] || {};
         await dbUpdate(playerDoc(state.roomCode, state.userId), { discardPile: [...(me.discardPile || []), playedLabel] });
         const deck = getSequenceDeck(); if (deck) await drawFromDeck(deck.id, 1, true);
+        await evaluateSequenceWins();
+        renderHand();
       } else if (!isAuto) {
         if (!(await showModal({ title: 'End Turn?', desc: 'Pass your turn without playing a chip?', confirmText: 'End Turn', cancelText: 'Keep Playing' }))) return;
       }
