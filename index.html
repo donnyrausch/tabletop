@@ -1067,7 +1067,7 @@ window.__firebase_config = {
         const synced = data.seqHands[state.userId];
         const prevSig = JSON.stringify(state.myHand);
         const nextSig = JSON.stringify(synced);
-        if (prevSig !== nextSig) {
+        if (prevSig !== nextSig && !(state.pendingSeqPlay && state.roomMeta.turnPlayerId === state.userId)) {
           state.myHand = synced.map(c => ({ ...c }));
           renderHand();
         }
@@ -1103,7 +1103,13 @@ window.__firebase_config = {
       for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) if (SEQUENCE_LAYOUT[r][c] === key) { total++; if (!getChipAt(r, c)) open++; }
       return total > 0 && open === 0;
     }
-    const getSequenceHandSize = (n) => n <= 2 ? 7 : n <= 4 ? 6 : n <= 6 ? 5 : n <= 9 ? 4 : 3;
+    function getSequenceHandSize(n) {
+      if (n <= 2) return 7;
+      if (n <= 4) return 6;
+      if (n <= 6) return 5;
+      if (n <= 9) return 4;
+      return 3;
+    }
     const getSequenceSetsToWin = (n, useTeams) => useTeams ? ((n >= 6 && n % 3 === 0) ? 1 : 2) : (n >= 3 ? 1 : 2);
     function getSeqCellChipCoords(board, r, c) {
       const bw = board.w || 1349;
@@ -1811,7 +1817,18 @@ window.__firebase_config = {
                 await logActivity(`🤖 ${latestBot.name} played ${label} at R${move.r + 1}C${move.c + 1}.`);
               }
               deck = getSequenceDeck();
-              if (deck) { const repl = await drawCardsFromDeck(deck.id, 1, state.avoidDeadDraws); if (repl.length) hand.push(...repl); }
+              if (deck) {
+                const targetHandSize = getSequenceHandSize(Math.max(2, Object.keys(state.players).length));
+                const needed = Math.max(0, targetHandSize - hand.length);
+                if (needed > 0) {
+                  let repl = await drawCardsFromDeck(deck.id, needed, state.avoidDeadDraws);
+                  if (repl.length < needed) {
+                    const fallback = await drawCardsFromDeck(deck.id, needed - repl.length, false);
+                    repl = [...repl, ...fallback];
+                  }
+                  if (repl.length) hand.push(...repl);
+                }
+              }
               const postBot = state.players[freshBot.id] || latestBot;
               await dbUpdate(playerDoc(roomAtStart, freshBot.id), { discardPile: [...(postBot.discardPile || []), label], botHand: hand });
               await evaluateSequenceWins();
@@ -2121,7 +2138,23 @@ window.__firebase_config = {
         await dbUpdate(roomDoc(state.roomCode), roomPatch);
         const me = state.players[state.userId] || {};
         await dbUpdate(playerDoc(state.roomCode, state.userId), { discardPile: [...(me.discardPile || []), playedLabel] });
-        const deck = getSequenceDeck(); if (deck) await drawFromDeck(deck.id, 1, true);
+        const deck = getSequenceDeck();
+        if (deck) {
+          const targetHandSize = getSequenceHandSize(Math.max(2, Object.keys(state.players).length));
+          const needed = Math.max(0, targetHandSize - state.myHand.length);
+          if (needed > 0) {
+            let drawn = await drawCardsFromDeck(deck.id, needed, state.avoidDeadDraws);
+            if (drawn.length < needed) {
+              const fallback = await drawCardsFromDeck(deck.id, needed - drawn.length, false);
+              drawn = [...drawn, ...fallback];
+            }
+            if (drawn.length) {
+              state.myHand.push(...drawn);
+              const syncedHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
+              await dbUpdate(roomDoc(state.roomCode), { seqHands: syncedHands });
+            }
+          }
+        }
         await evaluateSequenceWins();
         renderHand();
       } else if (!isAuto) {
