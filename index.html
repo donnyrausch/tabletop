@@ -352,13 +352,12 @@
 
     <!-- PORTRAIT MOBILE QUICK BAR (NO HORIZONTAL SCROLL) -->
     <div id="mobile-seq-bar" class="hidden sm:hidden shrink-0 bg-[#121720] border-b border-slate-700/80 px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5 z-20">
-      <button id="m-btn-assign" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-[11px]">Assign Teams</button>
-      <button id="m-btn-tiebreaker" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px]">Tiebreaker: OFF</button>
-      <button id="m-btn-dead" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/70 text-emerald-200 font-bold text-[11px]">Avoid Dead: ON</button>
-      <button id="m-btn-deal" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[11px]">Deal Hand</button>
-      <button id="m-btn-timer" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px]">⏱ Timer</button>
-      <button id="m-btn-speed" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[11px]">🤖 Speed</button>
-      <button id="m-btn-center" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-emerald-300 font-bold text-[11px]">⌖ Center</button>
+      <span id="m-turn-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/80 text-emerald-300 font-extrabold text-[11px]">Your Turn</span>
+      <button id="m-btn-assign" type="button" class="hidden px-2 py-1 rounded-lg bg-sky-700 text-white font-bold text-[10px]">Assign Teams</button>
+      <button id="m-btn-tiebreaker" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px]">Tiebreaker: OFF</button>
+      <button id="m-btn-deal" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-black text-[10px]">Deal Hand</button>
+      <button id="m-btn-timer" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px]">⏱ Timer</button>
+      <button id="m-btn-speed" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px]">🤖 Speed</button>
     </div>
 
     <!-- SEQUENCE HUD BAR -->
@@ -424,11 +423,12 @@
         <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28">
           <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
         </div>
-        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-150px)]">
-          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
-          <button id="btn-toggle-dead-draw" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
+        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2 sm:bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-16px)]">
+          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] sm:text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
+          <button id="btn-toggle-dead-draw" type="button" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[10px] sm:text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
+          <button id="btn-mobile-dock-center" type="button" class="sm:hidden px-2 py-1 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] shadow-xl transition whitespace-nowrap">⌖ Center</button>
         </div>
-        <div id="zoom-controls-bar" class="absolute bottom-12 right-2 sm:bottom-2 sm:left-2 sm:right-auto z-20 bg-[#1a1f26]/92 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
+        <div id="zoom-controls-bar" class="hidden sm:flex absolute bottom-2 left-2 sm:right-auto z-20 bg-[#1a1f26]/92 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 items-center gap-0.5 text-[10px]">
           <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">−</button>
           <span id="zoom-label" class="px-1.5 text-[11px] font-mono text-slate-300 min-w-[42px] text-center">100%</span>
           <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">+</button>
@@ -1646,7 +1646,7 @@ window.__firebase_config = {
         else if (board && isTwoEyedJack(piece)) badge = '<span class="mt-0.5 px-1 rounded bg-emerald-600 text-white text-[8px] font-bold">👀 WILD</span>';
         else if (board && isOneEyedJack(piece)) badge = '<span class="mt-0.5 px-1 rounded bg-rose-600 text-white text-[8px] font-bold">👁 REMOVE</span>';
         const btn = document.createElement('button'); btn.type = 'button';
-        btn.className = `shrink-0 w-16 h-20 rounded-xl bg-white border-2 flex flex-col items-center justify-center font-extrabold text-xl transition ${isStaged ? 'border-amber-400 ring-2 ring-amber-400/80 -translate-y-1.5' : dead ? 'border-rose-500 bg-rose-50' : isSelected ? 'border-emerald-500 -translate-y-1.5' : 'border-slate-300'}`;
+        btn.className = `shrink-0 w-12 h-16 sm:w-16 sm:h-20 rounded-xl bg-white border-2 flex flex-col items-center justify-center font-extrabold text-base sm:text-xl transition ${isStaged ? 'border-amber-400 ring-2 ring-amber-400/80 -translate-y-1.5' : dead ? 'border-rose-500 bg-rose-50' : isSelected ? 'border-emerald-500 -translate-y-1.5' : 'border-slate-300'}`;
         btn.style.color = piece.color || '#0f172a';
         btn.innerHTML = `<span>${piece.rank || piece.num || ''}${piece.suit || ''}</span>${badge}`;
         btn.onclick = async () => {
@@ -1844,8 +1844,15 @@ window.__firebase_config = {
         if (list.length > 1) { const next = list[(curIdx + 1) % list.length]; subEl.textContent = `Up next: ${next.id === state.userId ? 'You' : next.name}`; subEl.classList.remove('hidden'); }
         else subEl.classList.add('hidden');
       }
-      banner.classList.remove('hidden');
-      if (isNew) { banner.classList.remove('turn-banner-show'); void banner.offsetWidth; banner.classList.add('turn-banner-show'); }
+      const mTurn = $('m-turn-pill');
+      if (mTurn) {
+        mTurn.textContent = isMe ? "It's your turn." : `${list[curIdx].name}'s Turn`;
+        mTurn.className = isMe
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-900/95 border border-emerald-300 text-emerald-200 font-extrabold text-[11px]'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-amber-400/70 text-amber-200 font-bold text-[11px]';
+      }
+      banner.classList.toggle('hidden', window.innerWidth < 640);
+      if (!banner.classList.contains('hidden') && isNew) { banner.classList.remove('turn-banner-show'); void banner.offsetWidth; banner.classList.add('turn-banner-show'); }
     }
 
     function updateGameModeUI() {
@@ -2676,6 +2683,7 @@ window.__firebase_config = {
     on('btn-zoom-in', 'onclick', () => { state.zoom = Math.min(2.5, state.zoom * 1.15); applyTransform(); });
     on('btn-zoom-out', 'onclick', () => { state.zoom = Math.max(0.2, state.zoom / 1.15); applyTransform(); });
     on('btn-zoom-reset', 'onclick', centerTable);
+    on('btn-mobile-dock-center', 'onclick', centerTable);
 
     const vp = $('table-viewport');
     vp.style.touchAction = 'none';
