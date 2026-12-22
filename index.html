@@ -197,7 +197,7 @@
     }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-[#14171c] text-slate-100">
+<body class="flex flex-col min-h-[100dvh] sm:h-[100dvh] w-screen overflow-x-hidden sm:overflow-hidden bg-[#14171c] text-slate-100">
 
   <!-- LOBBY SCREEN -->
   <div id="lobby-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-gradient-to-br from-[#13171d] via-[#1a2228] to-[#11241c]">
@@ -314,20 +314,20 @@
   </div>
 
   <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden flex-col h-[100dvh] w-screen overflow-hidden">
-    <header class="h-14 shrink-0 bg-[#1a1f26] border-b border-slate-700/80 px-3 flex items-center justify-between gap-2 z-30">
+  <div id="app-shell" class="hidden flex-col min-h-[100dvh] sm:h-[100dvh] w-screen overflow-x-hidden sm:overflow-hidden">
+    <header class="h-12 sm:h-14 shrink-0 bg-[#1a1f26] border-b border-slate-700/80 px-2 sm:px-3 flex items-center justify-between gap-1.5 z-30">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-sm">♠</div>
           <span class="font-bold text-sm hidden sm:inline text-white">Tabletop</span>
         </div>
-        <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-[11px] font-mono tracking-wider text-emerald-400 transition shrink-0">
+        <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-mono tracking-wider text-emerald-400 transition shrink-0">
           <span id="header-room-code">------</span>
         </button>
         <div id="header-players" class="hidden md:flex items-center -space-x-1.5 pl-1"></div>
       </div>
 
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1 flex-wrap min-w-0">
         <button id="btn-toggle-add" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">＋ Add</button>
         <button id="btn-toggle-dice" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">🎲 Dice</button>
         <button id="btn-toggle-farkle" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-xs font-semibold border border-amber-600/50 text-amber-200 transition shrink-0">🎯 Farkle</button>
@@ -350,6 +350,17 @@
       </div>
     </header>
 
+    <!-- PORTRAIT MOBILE QUICK BAR (NO HORIZONTAL SCROLL) -->
+    <div id="mobile-seq-bar" class="hidden sm:hidden shrink-0 bg-[#121720] border-b border-slate-700/80 px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5 z-20">
+      <button id="m-btn-assign" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-[11px]">Assign Teams</button>
+      <button id="m-btn-tiebreaker" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px]">Tiebreaker: OFF</button>
+      <button id="m-btn-dead" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/70 text-emerald-200 font-bold text-[11px]">Avoid Dead: ON</button>
+      <button id="m-btn-deal" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[11px]">Deal Hand</button>
+      <button id="m-btn-timer" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px]">⏱ Timer</button>
+      <button id="m-btn-speed" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[11px]">🤖 Speed</button>
+      <button id="m-btn-center" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-emerald-300 font-bold text-[11px]">⌖ Center</button>
+    </div>
+
     <!-- SEQUENCE HUD BAR -->
     <div id="sequence-hud" class="hidden shrink-0 bg-[#151920] border-b border-amber-500/40 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs z-20">
       <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
@@ -370,6 +381,14 @@
         <div id="table-world" class="absolute origin-top-left" style="width: 2400px; height: 1600px; transform: translate(0px, 0px) scale(1);">
           <img id="custom-board-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none" />
           <div id="items-layer" class="absolute inset-0"></div>
+        </div>
+        <div id="mobile-empty-hint" class="hidden sm:hidden pointer-events-none absolute inset-0 flex items-center justify-center p-6 z-10">
+          <div class="pointer-events-auto max-w-xs w-full rounded-2xl bg-[#111827]/90 border border-emerald-500/50 p-5 text-center space-y-3 shadow-2xl">
+            <div class="text-2xl">🃏</div>
+            <div class="text-sm font-bold text-white">Sandbox Table Ready</div>
+            <p class="text-xs text-slate-300">Tap <strong>⌖ Center</strong> to reset zoom, or switch to Sequence from the Lobby for the 10×10 board.</p>
+            <button id="btn-mobile-to-lobby" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Choose Game Preset</button>
+          </div>
         </div>
 <div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
         <div id="jack-alert-popup" class="hidden pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4"></div>
@@ -409,7 +428,7 @@
           <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
           <button id="btn-toggle-dead-draw" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
         </div>
-        <div id="zoom-controls-bar" class="absolute top-2.5 right-2.5 sm:top-auto sm:right-auto sm:bottom-2 sm:left-2 z-20 bg-[#1a1f26]/90 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
+        <div id="zoom-controls-bar" class="absolute bottom-12 right-2 sm:bottom-2 sm:left-2 sm:right-auto z-20 bg-[#1a1f26]/92 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
           <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">−</button>
           <span id="zoom-label" class="px-1.5 text-[11px] font-mono text-slate-300 min-w-[42px] text-center">100%</span>
           <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">+</button>
@@ -1710,7 +1729,9 @@ window.__firebase_config = {
 
     function renderSequenceHud() {
       const board = getSequenceBoard(), hud = $('sequence-hud');
-      hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); if (!board) return;
+      hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); const mBar = $('mobile-seq-bar');
+      if (mBar) mBar.classList.toggle('hidden', !board);
+      if (!board) return;
       const meta = state.roomMeta, isMyTurn = meta.turnPlayerId === state.userId, active = state.players[meta.turnPlayerId], me = state.players[state.userId];
       $('seq-turn-status').textContent = meta.seqDraw ? '🤝 Draw Game!' : (meta.seqWinner ? `🏆 ${meta.seqWinner} Wins!` : (isMyTurn ? (state.pendingSeqPlay ? 'Your Turn (Click End Turn)' : 'Your Turn') : (active ? `${active.name}'s Turn` : 'Waiting...')));
       $('seq-last-card').textContent = meta.seqLastCard || '—';
@@ -1767,6 +1788,20 @@ window.__firebase_config = {
         tBtn.textContent = sec > 0 ? `⏱ Timer: ${sec}s` : '⏱ Timer: Off';
         tBtn.classList.toggle('hidden', !isHost());
       }
+      const mAssign = $('m-btn-assign');
+      if (mAssign) { mAssign.classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt)); mAssign.onclick = () => $('btn-seq-assign-teams')?.click(); }
+      const mTb = $('m-btn-tiebreaker');
+      if (mTb) { mTb.textContent = `Tiebreaker: ${meta.seqTiebreakerMode ? 'ON' : 'OFF'}`; mTb.classList.toggle('hidden', !(isHost() && !anyDealt)); mTb.onclick = () => $('btn-seq-tiebreaker')?.click(); }
+      const mDead = $('m-btn-dead');
+      if (mDead) { mDead.textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; mDead.onclick = () => $('btn-toggle-dead-draw')?.click(); }
+      const mDeal = $('m-btn-deal');
+      if (mDeal) { mDeal.classList.toggle('hidden', !(isHost() && !(me && me.seqDealt))); mDeal.onclick = () => dealSequenceHands(); }
+      const mTimer = $('m-btn-timer');
+      if (mTimer) { const sec = Number(meta.turnTimerSec) || 0; mTimer.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Off'; mTimer.classList.toggle('hidden', !isHost()); mTimer.onclick = () => openTimerModal(); }
+      const mSpeed = $('m-btn-speed');
+      if (mSpeed) { const spd = meta.botSpeed || 'normal'; mSpeed.textContent = `🤖 ${spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal')}`; mSpeed.classList.toggle('hidden', !hasBots); mSpeed.onclick = () => openBotSpeedModal(); }
+      const mCenter = $('m-btn-center');
+      if (mCenter) mCenter.onclick = () => centerTable();
     }
 
     function renderSequenceWinBanner() {
@@ -1832,6 +1867,13 @@ window.__firebase_config = {
       const deadBtn = $('btn-toggle-dead-draw'); if (deadBtn) deadBtn.classList.toggle('hidden', !isSeq);
       $('btn-room-invite').classList.toggle('hidden', !host);
       $('btn-seq-timer').classList.toggle('hidden', !host);
+      const emptyHint = $('mobile-empty-hint');
+      if (emptyHint) {
+        const hasItems = Object.keys(state.items || {}).length > 0;
+        emptyHint.classList.toggle('hidden', isSeq || hasItems);
+        const goLobbyBtn = $('btn-mobile-to-lobby');
+        if (goLobbyBtn) goLobbyBtn.onclick = () => $('btn-back-lobby')?.click();
+      }
 
     }
 
