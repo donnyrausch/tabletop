@@ -201,10 +201,24 @@
         height: 100dvh;
       }
       #sequence-hud {
-        padding: 6px 10px;
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      #seq-team-roster {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        max-width: 100%;
+        padding-bottom: 2px;
+      }
+      #seq-team-roster > span {
+        flex: 0 0 auto;
       }
       #mobile-seq-bar {
         display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        padding: 4px 8px;
       }
       #turn-banner {
         display: none !important;
@@ -392,10 +406,10 @@
         <span id="m-turn-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/95 border border-emerald-400/80 text-emerald-300 font-extrabold text-[11px] whitespace-nowrap">Your Turn</span>
         <span id="m-turn-timer" class="hidden px-2 py-0.5 rounded-md bg-slate-900 border border-amber-500/60 font-mono font-bold text-[10px] text-amber-300 whitespace-nowrap"></span>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="m-btn-timer" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
-        <button id="m-btn-speed" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px] whitespace-nowrap">🤖 Speed</button>
-        <button id="m-btn-center" type="button" class="px-2 py-1 rounded-lg bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] whitespace-nowrap">⌖ Center</button>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="m-btn-timer" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
+        <button id="m-btn-speed" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px] whitespace-nowrap">🤖 Speed</button>
+        <button id="m-btn-center" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] whitespace-nowrap">⌖ Center</button>
       </div>
     </div>
 
@@ -408,9 +422,10 @@
         <div class="hidden md:block h-4 w-px bg-slate-700"></div>
         <div class="hidden md:block"><span class="text-slate-400">Goal:</span> <span id="seq-win-goal" class="font-bold text-amber-300">2 Sets to Win</span></div>
         <div class="hidden lg:block h-4 w-px bg-slate-700"></div>
-        <div id="seq-team-roster" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div id="seq-team-roster" class="flex items-center gap-1.5 flex-wrap no-scrollbar"></div>
       </div>
       <div class="flex items-center gap-2 shrink-0 ml-auto">
+        
       </div>
     </div>
 
@@ -423,7 +438,7 @@
 <div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
         <div id="jack-alert-popup" class="hidden pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4"></div>
 
-        <div id="turn-banner" class="hidden pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#0e1f19]/92 backdrop-blur-md border-2 border-emerald-400/85 shadow-xl text-left w-32 sm:w-40">
+        <div id="turn-banner" class="hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-[#0e1f19]/95 backdrop-blur-md border-2 border-emerald-400/90 shadow-xl text-center min-w-[165px] w-auto">
           <div id="turn-banner-main" class="text-xs sm:text-base font-extrabold tracking-tight text-emerald-300 leading-tight"></div>
           <div id="turn-banner-sub" class="hidden text-xs text-slate-400 mt-0.5 font-medium"></div>
           <div id="turn-banner-timer" class="hidden mt-1.5 pt-1 border-t border-white/15 font-mono font-bold text-xs text-amber-300"></div>
@@ -454,9 +469,10 @@
         <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28">
           <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
         </div>
-        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-150px)]">
-          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
-          <button id="btn-toggle-dead-draw" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
+        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-3 z-30 flex flex-row items-center gap-2 max-w-[calc(100vw-150px)]">
+          <button id="btn-seq-bot-speed" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">🤖 Speed: Normal</button>
+          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
+          <button id="btn-toggle-dead-draw" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
         </div>
         <div id="zoom-controls-bar" class="absolute bottom-2 left-2 z-20 bg-[#1a1f26]/90 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
           <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">−</button>
@@ -976,9 +992,41 @@ window.__firebase_config = {
       for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
       return code;
     }
+    function secureRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const maxValid = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        const buf = new Uint32Array(1);
+        let val = 0;
+        do { window.crypto.getRandomValues(buf); val = buf[0]; } while (val >= maxValid);
+        return val % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+    function riffleOnce(arr) {
+      const mid = Math.floor(arr.length / 2) + secureRandInt(5) - 2;
+      const cut = Math.max(1, Math.min(arr.length - 1, mid));
+      const left = arr.slice(0, cut), right = arr.slice(cut);
+      const out = [];
+      let i = 0, j = 0;
+      while (i < left.length && j < right.length) {
+        const takeLeft = (left.length - i) / (left.length - i + right.length - j);
+        if (secureRandInt(1000) / 1000 < takeLeft) out.push(left[i++]);
+        else out.push(right[j++]);
+      }
+      while (i < left.length) out.push(left[i++]);
+      while (j < right.length) out.push(right[j++]);
+      return out;
+    }
     function shuffleArray(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      let a = [...arr];
+      for (let pass = 0; pass < 4; pass++) {
+        a = riffleOnce(a);
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = secureRandInt(i + 1);
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+      }
       return a;
     }
     function copyTextFallback(text) {
@@ -1508,11 +1556,14 @@ window.__firebase_config = {
         }
         if (item.type === 'deck') {
           let count = 0; try { count = JSON.parse(item.cardsJson || '[]').length; } catch (e) {}
-          el.className += (item.seqDeck ? ' w-[210px] h-[280px] ' : ' w-28 h-36 ') + 'rounded-xl card-back flex flex-col items-center justify-center text-center p-2';
-          el.innerHTML = `<div class="text-xs font-bold text-white">${item.label || 'Deck'}</div><div class="mt-1 px-2 py-0.5 rounded-full bg-black/60 text-amber-300 font-mono text-xs">${count}</div>`;
+          el.className += (item.seqDeck ? ' w-[252px] h-[336px] ' : ' w-28 h-36 ') + 'rounded-xl card-back flex flex-col items-center justify-center text-center p-3';
+          if (item.seqDeck) {
+            el.innerHTML = `<div class="text-2xl font-black text-white tracking-tight leading-tight drop-shadow">${item.label || 'Sequence Deck'}</div><div class="mt-2 px-4 py-1.5 rounded-full bg-black/75 border border-amber-300/60 text-amber-300 font-mono text-2xl font-black">${count}</div>`;
+          } else {
+            el.innerHTML = `<div class="text-xs font-bold text-white">${item.label || 'Deck'}</div><div class="mt-1 px-2 py-0.5 rounded-full bg-black/60 text-amber-300 font-mono text-xs">${count}</div>`;
+          }
           const me = state.players[state.userId];
           if (item.seqDeck) {
-            const hasBots = Object.values(state.players).some(p => p.isBot);
             const showDealBtn = !!(isHost() && !(me && me.seqDealt));
             let dealBottomOffset = 0;
 
@@ -1521,44 +1572,28 @@ window.__firebase_config = {
               dealBtn.type = 'button';
               dealBtn.id = 'btn-seq-deal';
               dealBtn.textContent = 'Deal Hand';
-              dealBtn.className = 'w-[150px] py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-sm shadow-xl border-2 border-emerald-200 transition cursor-pointer';
+              dealBtn.className = 'w-[252px] py-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-lg shadow-xl border-2 border-emerald-200 transition cursor-pointer';
               dealBtn.style.position = 'absolute';
-              dealBtn.style.top = 'calc(100% + 6px)';
+              dealBtn.style.top = 'calc(100% + 26px)';
               dealBtn.style.left = '50%';
               dealBtn.style.transform = 'translateX(-50%)';
               dealBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__dealSequenceHand === 'function') window.__dealSequenceHand(); };
               el.appendChild(dealBtn);
-              dealBottomOffset = 62;
+              dealBottomOffset = 72;
             } else if (isHost()) {
               const sec = Number(state.roomMeta.turnTimerSec) || 0;
               const timerBtn = document.createElement('button');
               timerBtn.type = 'button';
               timerBtn.id = 'btn-seq-timer';
               timerBtn.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Timer: Off';
-              timerBtn.className = 'w-[150px] py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-xs shadow-xl transition cursor-pointer';
+              timerBtn.className = 'w-[252px] py-3.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-sm shadow-xl transition cursor-pointer';
               timerBtn.style.position = 'absolute';
-              timerBtn.style.top = 'calc(100% + 6px)';
+              timerBtn.style.top = 'calc(100% + 26px)';
               timerBtn.style.left = '50%';
               timerBtn.style.transform = 'translateX(-50%)';
               timerBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openTimerModal === 'function') window.__openTimerModal(); };
               el.appendChild(timerBtn);
-              dealBottomOffset = 58;
-            }
-
-            if (hasBots) {
-              const spd = state.roomMeta.botSpeed || 'normal';
-              const spdLabel = spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal');
-              const speedBtn = document.createElement('button');
-              speedBtn.type = 'button';
-              speedBtn.id = 'btn-seq-bot-speed';
-              speedBtn.textContent = `🤖 ${spdLabel}`;
-              speedBtn.className = 'w-[143px] py-2.5 px-3 rounded-lg bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-xs shadow-lg cursor-pointer';
-              speedBtn.style.position = 'absolute';
-              speedBtn.style.top = `calc(100% + ${dealBottomOffset + 8}px)`;
-              speedBtn.style.left = '50%';
-              speedBtn.style.transform = 'translateX(-50%)';
-              speedBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openBotSpeedModal === 'function') window.__openBotSpeedModal(); };
-              el.appendChild(speedBtn);
+              dealBottomOffset = 68;
             }
           }
         } else if (item.type === 'chip') {
@@ -1791,7 +1826,7 @@ window.__firebase_config = {
         const spd = meta.botSpeed || 'normal';
         const spdLabel = spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal');
         speedBtn.textContent = `🤖 Speed: ${spdLabel}`;
-        speedBtn.classList.toggle('hidden', !hasBots);
+        speedBtn.classList.toggle('hidden', !(board && hasBots));
       }
       $('btn-seq-end-turn').classList.toggle('hidden', !isMyTurn || !!meta.seqWinner);
       const anyDealt = Object.values(state.players).some(p => p.seqDealt);
@@ -1801,11 +1836,21 @@ window.__firebase_config = {
       if (leftAssign) leftAssign.classList.toggle('hidden', !board);
       const assignBtn = $('btn-seq-assign-teams');
       if (assignBtn) assignBtn.classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt));
-      const tbBtn = $('btn-seq-tiebreaker');
-      if (tbBtn) {
-        const enabled = !!meta.seqTiebreakerMode;
-        tbBtn.textContent = `Tiebreaker: ${enabled ? 'ON' : 'OFF'}`;
-        tbBtn.classList.toggle('hidden', !(isHost() && !anyDealt));
+      const dockTbBtn = $('btn-seq-tiebreaker');
+      const enabled = !!meta.seqTiebreakerMode;
+      const showTb = !!(isHost() && !anyDealt && !meta.seqWinner);
+      const toggleTb = async () => {
+        if (!isHost() || !state.roomCode) return;
+        const anyDealtNow = Object.values(state.players).some(p => p.seqDealt);
+        if (anyDealtNow) { showPresenceToast('Tiebreaker mode is locked once hands are dealt.'); return; }
+        const next = !state.roomMeta.seqTiebreakerMode;
+        await dbUpdate(roomDoc(state.roomCode), { seqTiebreakerMode: next });
+        await logActivity(next ? '⚖️ Host enabled Most Squares tiebreaker mode.' : '⚖️ Host disabled Most Squares tiebreaker mode.');
+      };
+      if (dockTbBtn) {
+        dockTbBtn.textContent = `Tiebreaker: ${enabled ? 'ON' : 'OFF'}`;
+        dockTbBtn.classList.toggle('hidden', !showTb);
+        dockTbBtn.onclick = toggleTb;
       }
       const tBtn = $('btn-seq-timer');
       if (tBtn) {
@@ -1853,10 +1898,10 @@ window.__firebase_config = {
       }
       const mainEl = $('turn-banner-main'), subEl = $('turn-banner-sub');
       if (isMe) {
-        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#064e3b]/95 backdrop-blur-md border-2 border-emerald-300 shadow-xl text-left w-32 sm:w-40 my-turn-active';
+        banner.className = 'pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-[#064e3b]/95 backdrop-blur-md border-2 border-emerald-300 shadow-xl text-center min-w-[165px] w-auto my-turn-active';
         mainEl.textContent = "It's your turn."; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-emerald-300 leading-tight'; subEl.classList.add('hidden');
       } else {
-        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#151a22]/92 backdrop-blur-md border-2 border-amber-400/75 shadow-xl text-left w-32 sm:w-40';
+        banner.className = 'pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-[#151a22]/92 backdrop-blur-md border-2 border-amber-400/75 shadow-xl text-center min-w-[165px] w-auto';
         mainEl.textContent = `${list[curIdx].name}'s Turn`; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-white leading-tight truncate';
         if (list.length > 1) { const next = list[(curIdx + 1) % list.length]; subEl.textContent = `Up next: ${next.id === state.userId ? 'You' : next.name}`; subEl.classList.remove('hidden'); }
         else subEl.classList.add('hidden');
@@ -1868,7 +1913,7 @@ window.__firebase_config = {
           ? 'px-2.5 py-1 rounded-lg bg-emerald-900/95 border border-emerald-300 text-emerald-200 font-extrabold text-[11px]'
           : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-amber-400/70 text-amber-200 font-bold text-[11px]';
       }
-      banner.classList.toggle('hidden', window.innerWidth < 1024);
+      banner.classList.remove('hidden');
       if (!banner.classList.contains('hidden') && isNew) { banner.classList.remove('turn-banner-show'); void banner.offsetWidth; banner.classList.add('turn-banner-show'); }
     }
 
@@ -1912,9 +1957,9 @@ window.__firebase_config = {
       if (board) {
         const isMobile = r.width < 640;
         const topClear = isMobile ? 64 : 30;
-        const cw = (board.w || 1349) + 520, ch = (board.h || 1349) + topClear + 48;
+        const cw = (board.w || 1349) + 560, ch = (board.h || 1349) + topClear + 48;
         state.zoom = Math.max(0.22, Math.min(1.05, Math.min((r.width - 24) / cw, (r.height - 24) / ch)));
-        state.panX = Math.round((r.width - cw * state.zoom) / 2 + 270 * state.zoom - board.x * state.zoom);
+        state.panX = Math.round((r.width - cw * state.zoom) / 2 + 320 * state.zoom - board.x * state.zoom);
         state.panY = Math.round((r.height - ch * state.zoom) / 2 + topClear * state.zoom - board.y * state.zoom);
       } else { state.zoom = 1; state.panX = Math.round(r.width / 2 - 1200); state.panY = Math.round(r.height / 2 - 800); }
       applyTransform();
@@ -2311,9 +2356,9 @@ window.__firebase_config = {
       if (preset === 'sequence') {
         const timerSec = await showModal({ title: 'Sequence — Turn Timer', desc: 'Timer starts after dealing (3-color teams enabled):', choices: [{ label: 'Off', value: 0, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' }, { label: '20s', value: 20 }, { label: '30s', value: 30 }, { label: '40s', value: 40 }] });
         await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'sequence', paused: false, pausedAt: null, restartNonce: nextNonce, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: getSequenceSetsToWin(list.length, true), seqTiebreakerMode: false, seqLastCard: '—', seqPlayedThisTurn: false, seqPlayedAt: null, seqDeadExchangedThisTurn: false, seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, turnTimerSec: Number(timerSec) || 0, turnStartedAt: 0, turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
-        const bx = 500, by = 120;
+        const bx = 620, by = 120;
         await dbSet(itemDoc(state.roomCode, 'seq_board'), { type: 'sequence_board', x: bx, y: by, w: 1349, h: 1349, z: 1, locked: true });
-        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'Sequence Deck', x: bx - 245, y: by + 260, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
+        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'Sequence Deck', x: bx - 300, y: by + 240, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
         setTimeout(centerTable, 200);
       } else if (preset === 'catan') {
         await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'catan', paused: false, restartNonce: nextNonce, seqWinner: '', turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
@@ -2636,6 +2681,7 @@ window.__firebase_config = {
       renderSequenceHud();
     }
     window.__openBotSpeedModal = openBotSpeedModal;
+    on('btn-seq-bot-speed', 'onclick', (e) => { e.stopPropagation(); openBotSpeedModal(); });
 
     on('btn-toggle-readme', 'onclick', () => $('readme-modal')?.classList.remove('hidden'));
 
@@ -2689,11 +2735,58 @@ window.__firebase_config = {
     on('btn-zoom-in', 'onclick', () => { state.zoom = Math.min(2.5, state.zoom * 1.15); applyTransform(); });
     on('btn-zoom-out', 'onclick', () => { state.zoom = Math.max(0.2, state.zoom / 1.15); applyTransform(); });
     on('btn-zoom-reset', 'onclick', centerTable);
+    $('table-viewport').addEventListener('wheel', (e) => {
+      if (e.target.closest('#hand-cards, #activity-log, #scores-list, #invite-modal, #team-assign-modal, #readme-modal, #custom-modal')) return;
+      e.preventDefault();
+      const vpRect = $('table-viewport').getBoundingClientRect();
+      const mx = e.clientX - vpRect.left;
+      const my = e.clientY - vpRect.top;
+      const prevZoom = state.zoom;
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const nextZoom = Math.max(0.2, Math.min(2.5, prevZoom * factor));
+      if (nextZoom === prevZoom) return;
+      const worldX = (mx - state.panX) / prevZoom;
+      const worldY = (my - state.panY) / prevZoom;
+      state.zoom = nextZoom;
+      state.panX = Math.round(mx - worldX * nextZoom);
+      state.panY = Math.round(my - worldY * nextZoom);
+      applyTransform();
+    }, { passive: false });
 
-    const vp = $('table-viewport'); let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
-    vp.addEventListener('pointerdown', (e) => { if (e.touches && e.touches.length > 1) return; if (e.target !== vp && e.target !== $('table-world') && e.target !== $('items-layer')) return; panning = true; sx = e.clientX; sy = e.clientY; opx = state.panX; opy = state.panY; vp.setPointerCapture(e.pointerId); });
-    vp.addEventListener('pointermove', (e) => { if (!panning) return; state.panX = opx + (e.clientX - sx); state.panY = opy + (e.clientY - sy); applyTransform(); });
-    vp.addEventListener('pointerup', (e) => { if (!panning) return; panning = false; vp.releasePointerCapture(e.pointerId); });
+    const vp = $('table-viewport'); let panning = false, panPointerId = null, panMoved = false, captured = false, sx = 0, sy = 0, opx = 0, opy = 0;
+    vp.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (e.touches && e.touches.length > 1) return;
+      if (e.target.closest('button, input, select, textarea, a')) return;
+      panning = true; panPointerId = e.pointerId; panMoved = false; captured = false;
+      sx = e.clientX; sy = e.clientY; opx = state.panX; opy = state.panY;
+    });
+    vp.addEventListener('pointermove', (e) => {
+      if (!panning || e.pointerId !== panPointerId) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!panMoved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        panMoved = true;
+        try { vp.setPointerCapture(e.pointerId); captured = true; } catch (err) {}
+      }
+      if (!panMoved) return;
+      state.panX = opx + dx; state.panY = opy + dy; applyTransform();
+    });
+    const endPan = (e) => {
+      if (!panning || (e && e.pointerId !== panPointerId)) return;
+      panning = false; panPointerId = null;
+      if (captured) {
+        try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
+        captured = false;
+      }
+      if (panMoved) {
+        setTimeout(() => { panMoved = false; }, 0);
+      }
+    };
+    vp.addEventListener('pointerup', endPan);
+    vp.addEventListener('pointercancel', endPan);
+    vp.addEventListener('click', (e) => {
+      if (panMoved) { e.stopPropagation(); e.preventDefault(); panMoved = false; }
+    }, true);
 
     setInterval(() => {
       if (!state.roomCode) return;
