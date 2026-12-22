@@ -549,6 +549,7 @@
         <span id="m-turn-timer" class="hidden px-2 py-0.5 rounded-md bg-slate-900 border border-amber-500/60 font-mono font-bold text-[10px] text-amber-300 whitespace-nowrap"></span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
+        <button id="m-btn-rename" type="button" title="Rename yourself" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-200 font-bold text-[10px] whitespace-nowrap">✏️ Name</button>
         <span id="m-goal-pill" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-900 border border-amber-500/50 text-amber-300 font-bold text-[10px] whitespace-nowrap"></span>
         <button id="m-btn-turns" type="button" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[10px] whitespace-nowrap">Total</button>
         <button id="m-btn-timer" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
@@ -3584,7 +3585,7 @@ window.__firebase_config = {
     on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); centerTable(); });
     on('btn-seq-win-rematch', 'onclick', async () => { if (getQueuedViewersList().length) await rotateQueuedViewersIn(); await loadGamePreset('sequence'); });
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
-    on('btn-rename-player', 'onclick', async () => {
+    async function promptRenamePlayer() {
       if (!state.roomCode) return;
       const current = state.players[state.userId]?.name || state.playerName || '';
       const nextNameRaw = await showModal({ title: 'Rename Player', desc: 'Enter a new display name for this match.', inputVal: current, confirmText: 'Save Name' });
@@ -3601,7 +3602,9 @@ window.__firebase_config = {
       await dbUpdate(playerDoc(state.roomCode, state.userId), { name: nextName });
       recordPriorityRejoin(state.roomCode, { ...(state.players[state.userId] || {}), id: state.userId, name: nextName });
       await logActivity(`✏️ ${oldName} renamed to ${nextName}.`);
-    });
+    }
+    on('btn-rename-player', 'onclick', promptRenamePlayer);
+    on('m-btn-rename', 'onclick', promptRenamePlayer);
 
     on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; playSoundToggleSound(state.chimeMuted); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
