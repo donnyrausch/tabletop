@@ -200,49 +200,174 @@
         min-height: 100dvh;
         height: 100dvh;
       }
-      #sequence-hud {
-        padding: 4px 8px;
+      header.h-14 {
+        height: auto;
+        min-height: 52px;
+        padding: 6px 8px;
         gap: 6px;
+        flex-wrap: nowrap;
+      }
+      #header-room-code {
+        font-size: 11px;
+      }
+      #btn-toggle-scores {
+        display: none !important;
+      }
+      #sequence-hud {
+        padding: 6px 8px;
+        gap: 6px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #sequence-hud > div:first-child > div:first-child,
+      #sequence-hud > div:first-child > div:nth-child(2),
+      #sequence-hud > div:first-child > div:nth-child(3),
+      #sequence-hud > div:first-child > div:nth-child(4),
+      #sequence-hud > div:first-child > div:nth-child(5),
+      #sequence-hud > div:first-child > .h-4 {
+        display: none !important;
       }
       #seq-team-roster {
         display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
         max-width: 100%;
+        overflow-x: visible !important;
         padding-bottom: 2px;
       }
       #seq-team-roster > span {
-        flex: 0 0 auto;
+        max-width: 100%;
+        white-space: normal !important;
+      }
+      #seq-team-roster > span > span.truncate {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: normal !important;
+        max-width: none !important;
       }
       #mobile-seq-bar {
         display: flex !important;
         flex-wrap: nowrap !important;
         overflow-x: auto;
-        padding: 4px 8px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      #m-turn-pill {
+        display: none !important;
+      }
+      #m-goal-pill,
+      #m-btn-turns {
+        display: inline-flex !important;
+        align-items: center;
       }
       #turn-banner {
+        display: block !important;
+        bottom: 8px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        min-width: 132px !important;
+        max-width: 176px !important;
+        padding: 5px 12px !important;
+        z-index: 25 !important;
+      }
+      #turn-banner-main {
+        font-size: 12px !important;
+        white-space: nowrap;
+      }
+      #m-last-played-dock {
         display: none !important;
+      }
+      #seq-left-assign-dock {
+        top: auto !important;
+        bottom: 8px !important;
+        left: 8px !important;
+        width: auto !important;
+        z-index: 30 !important;
+      }
+      #seq-left-assign-dock > #btn-seq-assign-teams {
+        display: none !important;
+      }
+      #seq-right-dock {
+        display: flex !important;
+        left: auto !important;
+        right: 8px !important;
+        bottom: 8px !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        max-width: none !important;
+        z-index: 35 !important;
+      }
+      #seq-right-dock > button:not(#btn-seq-assign-teams) {
+        display: none !important;
+      }
+      #seq-right-dock > #btn-seq-assign-teams {
+        display: inline-flex !important;
+        width: auto !important;
+        padding: 6px 11px !important;
+        font-size: 11px !important;
+      }
+      #m-top-roster {
+        display: flex !important;
+        align-items: center;
+        gap: 3px !important;
+        max-width: none !important;
+        overflow: hidden !important;
+      }
+      #m-assign-teams-btn {
+        display: inline-flex !important;
+        align-items: center;
+        padding: 6px 12px !important;
+        font-size: 12px !important;
+        background-color: #0284c7 !important;
+        border: 2px solid #7dd3fc !important;
+        color: #ffffff !important;
+      }
+      #hand-header-row {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        padding: 4px 8px !important;
+      }
+      #m-tray-roster {
+        display: none !important;
+      }
+      #m-tray-controls {
+        display: flex !important;
+        gap: 4px !important;
       }
       #zoom-controls-bar {
         display: none !important;
       }
-      #seq-right-dock {
-        left: 8px;
-        right: 8px;
-        bottom: 8px;
-        justify-content: center;
-        max-width: none !important;
+      #m-table-center-btn {
+        display: inline-flex !important;
       }
+
       #hand-cards {
         height: auto !important;
-        min-height: 76px;
-        padding-top: 6px;
-        padding-bottom: 6px;
+        min-height: 74px;
+        padding: 6px 10px;
+      }
+      #hand-end-turn-bar {
+        padding: 4px 10px 10px;
+      }
+      #btn-seq-end-turn {
+        max-width: none !important;
+        padding: 12px 16px !important;
+        font-size: 15px !important;
       }
     }
     @media (min-width: 1024px) {
       #mobile-seq-bar {
         display: none !important;
+      }
+      #seq-right-dock {
+        display: none !important;
+      }
+      #m-tray-controls {
+        display: flex !important;
+        align-items: center;
+        gap: 6px !important;
       }
     }
   </style>
@@ -382,7 +507,8 @@
         <button id="btn-toggle-dice" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">🎲 Dice</button>
         <button id="btn-toggle-farkle" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-xs font-semibold border border-amber-600/50 text-amber-200 transition shrink-0">🎯 Farkle</button>
         <button id="btn-toggle-board" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">🗺️ Surface</button>
-        <button id="btn-toggle-scores" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium shrink-0">Turns</button>
+        <span id="header-seq-goal" class="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-amber-500/50 text-xs font-bold text-amber-300 shrink-0 whitespace-nowrap"></span>
+        <button id="btn-toggle-scores" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium shrink-0">Total</button>
         <button id="btn-room-invite" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-600/60 text-emerald-200 text-xs font-semibold shrink-0">✉️ Invite</button>
       </div>
 
@@ -402,27 +528,25 @@
 
     <!-- PHONE / IPAD QUICK BAR (NON-OVERLAPPING TURN + CONTROLS) -->
     <div id="mobile-seq-bar" class="hidden lg:hidden shrink-0 bg-[#111722] border-b border-slate-700/80 px-2.5 py-1.5 flex items-center justify-between gap-1.5 flex-wrap z-20">
-      <div class="flex items-center gap-1.5 min-w-0">
+      <div class="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
+        <div id="m-top-roster" class="hidden lg:hidden flex items-center gap-1 flex-nowrap shrink-0"></div>
         <span id="m-turn-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/95 border border-emerald-400/80 text-emerald-300 font-extrabold text-[11px] whitespace-nowrap">Your Turn</span>
         <span id="m-turn-timer" class="hidden px-2 py-0.5 rounded-md bg-slate-900 border border-amber-500/60 font-mono font-bold text-[10px] text-amber-300 whitespace-nowrap"></span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
+        <span id="m-goal-pill" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-900 border border-amber-500/50 text-amber-300 font-bold text-[10px] whitespace-nowrap"></span>
+        <button id="m-btn-turns" type="button" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[10px] whitespace-nowrap">Total</button>
         <button id="m-btn-timer" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
         <button id="m-btn-speed" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px] whitespace-nowrap">🤖 Speed</button>
-        <button id="m-btn-center" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] whitespace-nowrap">⌖ Center</button>
       </div>
     </div>
 
     <!-- SEQUENCE HUD BAR -->
     <div id="sequence-hud" class="hidden shrink-0 bg-[#151920] border-b border-amber-500/40 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs z-20">
-      <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
-        <div><span class="text-slate-400">Turn:</span> <span id="seq-turn-status" class="font-bold text-emerald-400">—</span></div>
-        <div class="hidden sm:block h-4 w-px bg-slate-700"></div>
-        <div class="hidden sm:block"><span class="text-slate-400">Last Played:</span> <span id="seq-last-card" class="font-bold text-white">—</span></div>
-        <div class="hidden md:block h-4 w-px bg-slate-700"></div>
-        <div class="hidden md:block"><span class="text-slate-400">Goal:</span> <span id="seq-win-goal" class="font-bold text-amber-300">2 Sets to Win</span></div>
-        <div class="hidden lg:block h-4 w-px bg-slate-700"></div>
-        <div id="seq-team-roster" class="flex items-center gap-1.5 flex-wrap no-scrollbar"></div>
+      <div class="flex items-center gap-2.5 min-w-0 flex-wrap w-full">
+        <div class="shrink-0"><span class="text-slate-400">Turn:</span> <span id="seq-turn-status" class="font-bold text-emerald-400">—</span></div>
+        <div class="hidden lg:block h-4 w-px bg-slate-700 shrink-0"></div>
+        <div id="seq-team-roster" class="flex items-center gap-1.5 flex-wrap flex-1 min-w-0"></div>
       </div>
       <div class="flex items-center gap-2 shrink-0 ml-auto">
         
@@ -430,7 +554,7 @@
     </div>
 
     <div class="flex-1 flex overflow-hidden relative min-h-0">
-      <div id="table-viewport" class="flex-1 relative overflow-hidden surface-felt" style="touch-action: pinch-zoom pan-x pan-y;">
+      <div id="table-viewport" class="flex-1 relative overflow-hidden surface-felt" style="touch-action: none;">
         <div id="table-world" class="absolute origin-top-left" style="width: 2400px; height: 1600px; transform: translate(0px, 0px) scale(1);">
           <img id="custom-board-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none" />
           <div id="items-layer" class="absolute inset-0"></div>
@@ -466,10 +590,16 @@
           </div>
         </div>
 
-        <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28">
+        <div id="m-last-played-dock" class="hidden lg:hidden absolute left-2 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1 px-2 py-2.5 rounded-xl bg-[#0e1f19]/90 border border-emerald-500/40 shadow-lg text-center max-w-[76px]">
+          <span class="text-[10px] font-bold text-slate-300 leading-tight">Last:</span>
+          <span id="m-last-played-val" class="text-xs font-black text-rose-300 leading-tight break-words">—</span>
+        </div>
+        <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28 flex items-center gap-1.5">
+          <button id="m-table-center-btn" type="button" class="hidden lg:hidden px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-[11px] shadow-lg transition whitespace-nowrap">⌖ Center</button>
           <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
         </div>
         <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-3 z-30 flex flex-row items-center gap-2 max-w-[calc(100vw-150px)]">
+          <button id="m-btn-assign-teams" type="button" class="hidden lg:hidden px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs shadow-lg transition whitespace-nowrap">Assign Teams</button>
           <button id="btn-seq-bot-speed" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">🤖 Speed: Normal</button>
           <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
           <button id="btn-toggle-dead-draw" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
@@ -564,12 +694,13 @@
     </div>
 
     <footer id="hand-tray" class="shrink-0 bg-[#181c22] border-t border-slate-700/80 z-20 pb-[env(safe-area-inset-bottom)]">
-      <div class="px-3 py-1 flex items-center justify-between gap-2 border-b border-slate-800/80">
-        <span class="text-xs font-semibold text-slate-300">My Hand (<span id="hand-count" class="font-mono text-emerald-400">0</span>)</span>
-        <span id="hand-hint" class="text-[11px] text-slate-400 truncate hidden sm:block"></span>
-        <div class="flex items-center gap-1.5">
-          
+      <div id="hand-header-row" class="px-3 py-1 flex items-center justify-between gap-2 border-b border-slate-800/80">
+        <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-semibold text-slate-300 shrink-0">My Hand (<span id="hand-count" class="font-mono text-emerald-400">0</span>)</span><span id="my-hand-team-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-[10px] font-bold text-slate-100 whitespace-nowrap shrink-0"></span>
+          <div id="m-tray-roster" class="hidden lg:hidden flex items-center gap-1 flex-nowrap overflow-x-auto no-scrollbar"></div>
         </div>
+        <span id="hand-hint" class="text-[11px] text-slate-400 truncate hidden sm:block"></span>
+        <div id="m-tray-controls" class="flex items-center gap-1 shrink-0"></div>
       </div>
       <div id="hand-cards" class="h-10 px-3 py-1.5 flex items-center gap-2 overflow-x-auto transition-all">
         <div class="text-xs text-slate-400 italic">Your hand is empty.</div>
@@ -631,6 +762,23 @@
       <div class="flex justify-end gap-2 pt-1">
         <button id="btn-cancel-team-assign" type="button" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Cancel</button>
         <button id="btn-save-team-assign" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Save Teams</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM ROSTER MODAL -->
+  <div id="team-roster-modal" class="hidden fixed inset-0 z-[74] modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#1e232b] border border-slate-700 rounded-2xl shadow-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">👥 Teams &amp; Turn Order</h3>
+          <p id="team-roster-subtitle" class="text-xs text-slate-400 mt-0.5">Color-interleaved rotation so teams alternate turns.</p>
+        </div>
+        <button id="btn-close-team-roster" type="button" class="text-slate-400 hover:text-white text-base px-2">✕</button>
+      </div>
+      <div id="team-roster-groups" class="space-y-3"></div>
+      <div class="flex justify-end pt-1">
+        <button id="btn-done-team-roster" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Done</button>
       </div>
     </div>
   </div>
@@ -746,7 +894,7 @@ window.__firebase_config = {
         paused: false, pausedAt: null, restartNonce: 0,
         turnPlayerId: null, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0,
         seqPlayedAt: null, autoEndAt: null, seqUseTeams: true, seqTeamsLocked: false,
-        seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, seqTiebreakerMode: false, botSpeed: 'normal',
+        seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, seqTiebreakerMode: true, botSpeed: 'normal',
         farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 }
       },
       players: {}, prevPlayersSnapshot: null, items: {}, logs: [], myHand: [],
@@ -776,6 +924,8 @@ window.__firebase_config = {
       const colorName = teamNameForHex(colorHex);
       const isRemove = kind === 'remove';
       const safeColor = colorHex || '#ef4444';
+      if (isRemove) playJackRemoveSound();
+      else playJackWildSound();
       wrap.className = 'pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4';
       wrap.innerHTML = `
         <div class="jack-alert-animate max-w-md w-full px-7 py-6 rounded-3xl bg-[#0f172a]/95 backdrop-blur-md border-4 ${isRemove ? 'border-rose-400 shadow-[0_0_55px_rgba(244,63,94,0.55)]' : 'border-emerald-400 shadow-[0_0_55px_rgba(16,185,129,0.55)]'} flex flex-col items-center text-center gap-3 text-white">
@@ -801,6 +951,12 @@ window.__firebase_config = {
       }, 3600);
     }
 
+    function lightTeamColorForHex(hex) {
+      const h = (hex || '').toLowerCase();
+      if (h === '#3b82f6' || h === 'blue') return '#93c5fd'; // light blue
+      if (h === '#10b981' || h === 'green') return '#6ee7b7'; // light green
+      return '#fda4af'; // light red
+    }
     function teamNameForHex(hex) {
       return (SEQUENCE_TEAM_COLORS.find(t => t.hex === hex) || SEQUENCE_TEAM_COLORS[0]).name;
     }
@@ -880,6 +1036,49 @@ window.__firebase_config = {
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.35);
+        });
+      } catch (e) {}
+    }
+    function playJackWildSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // Bright ascending chime/arpeggio for Two-Eyed Wild Jack
+        [523.25, 659.25, 783.99, 1174.66].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const t = now + idx * 0.075;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.17, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.38);
+        });
+      } catch (e) {}
+    }
+    function playJackRemoveSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // Punchy descending zap/drop for One-Eyed Jack chip removal
+        [440, 293.66, 174.61].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          const t = now + idx * 0.095;
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.16);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.24);
         });
       } catch (e) {}
     }
@@ -1558,12 +1757,27 @@ window.__firebase_config = {
           let count = 0; try { count = JSON.parse(item.cardsJson || '[]').length; } catch (e) {}
           el.className += (item.seqDeck ? ' w-[252px] h-[336px] ' : ' w-28 h-36 ') + 'rounded-xl card-back flex flex-col items-center justify-center text-center p-3';
           if (item.seqDeck) {
-            el.innerHTML = `<div class="text-2xl font-black text-white tracking-tight leading-tight drop-shadow">${item.label || 'Sequence Deck'}</div><div class="mt-2 px-4 py-1.5 rounded-full bg-black/75 border border-amber-300/60 text-amber-300 font-mono text-2xl font-black">${count}</div>`;
+            el.innerHTML = `<div class="text-5xl font-black text-white tracking-wider leading-tight drop-shadow mb-3">${item.label || 'CARDS'}</div><div class="mt-4 px-6 py-3 rounded-2xl bg-black/80 border-2 border-amber-300/80 text-amber-300 font-mono text-6xl font-black leading-none">${count}</div>`;
           } else {
             el.innerHTML = `<div class="text-xs font-bold text-white">${item.label || 'Deck'}</div><div class="mt-1 px-2 py-0.5 rounded-full bg-black/60 text-amber-300 font-mono text-xs">${count}</div>`;
           }
           const me = state.players[state.userId];
           if (item.seqDeck) {
+            const anyDealtNow = Object.values(state.players).some(p => p.seqDealt);
+            const showAssignAboveDeck = !!(isHost() && !state.roomMeta.seqTeamsLocked && !anyDealtNow);
+            if (showAssignAboveDeck) {
+              const aboveBtn = document.createElement('button');
+              aboveBtn.type = 'button';
+              aboveBtn.id = 'seq-deck-assign-teams';
+              aboveBtn.textContent = 'Assign Teams';
+              aboveBtn.className = 'lg:hidden w-[252px] py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white font-black text-2xl tracking-wide shadow-2xl border-4 border-sky-200 transition cursor-pointer';
+              aboveBtn.style.position = 'absolute';
+              aboveBtn.style.bottom = 'calc(100% + 22px)';
+              aboveBtn.style.left = '50%';
+              aboveBtn.style.transform = 'translateX(-50%)';
+              aboveBtn.onclick = (e) => { e.stopPropagation(); $('btn-seq-assign-teams')?.click(); };
+              el.appendChild(aboveBtn);
+            }
             const showDealBtn = !!(isHost() && !(me && me.seqDealt));
             let dealBottomOffset = 0;
 
@@ -1571,29 +1785,53 @@ window.__firebase_config = {
               const dealBtn = document.createElement('button');
               dealBtn.type = 'button';
               dealBtn.id = 'btn-seq-deal';
-              dealBtn.textContent = 'Deal Hand';
-              dealBtn.className = 'w-[252px] py-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-lg shadow-xl border-2 border-emerald-200 transition cursor-pointer';
+              dealBtn.textContent = 'DEAL';
+              dealBtn.className = 'w-[252px] py-7 rounded-2xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-5xl tracking-widest shadow-2xl border-4 border-emerald-200 transition cursor-pointer';
               dealBtn.style.position = 'absolute';
               dealBtn.style.top = 'calc(100% + 26px)';
               dealBtn.style.left = '50%';
               dealBtn.style.transform = 'translateX(-50%)';
               dealBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__dealSequenceHand === 'function') window.__dealSequenceHand(); };
               el.appendChild(dealBtn);
-              dealBottomOffset = 72;
-            } else if (isHost()) {
-              const sec = Number(state.roomMeta.turnTimerSec) || 0;
-              const timerBtn = document.createElement('button');
-              timerBtn.type = 'button';
-              timerBtn.id = 'btn-seq-timer';
-              timerBtn.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Timer: Off';
-              timerBtn.className = 'w-[252px] py-3.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-sm shadow-xl transition cursor-pointer';
-              timerBtn.style.position = 'absolute';
-              timerBtn.style.top = 'calc(100% + 26px)';
-              timerBtn.style.left = '50%';
-              timerBtn.style.transform = 'translateX(-50%)';
-              timerBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openTimerModal === 'function') window.__openTimerModal(); };
-              el.appendChild(timerBtn);
-              dealBottomOffset = 68;
+              const lastUnderDeal = document.createElement('div');
+              lastUnderDeal.id = 'seq-deck-last-played';
+              lastUnderDeal.className = 'w-[300px] min-h-[340px] px-5 py-8 rounded-2xl bg-[#0e1f19]/95 border-2 border-emerald-500/60 flex flex-col items-center justify-center text-center shadow-2xl';
+              lastUnderDeal.style.position = 'absolute';
+              lastUnderDeal.style.top = 'calc(100% + 150px)';
+              lastUnderDeal.style.left = '50%';
+              lastUnderDeal.style.transform = 'translateX(-50%)';
+              const lastCardText = (state.roomMeta.seqLastCard || '—');
+              const lastCardColor = lightTeamColorForHex(state.roomMeta.seqLastCardColor);
+              lastUnderDeal.innerHTML = `<div class="text-3xl font-black uppercase tracking-wider text-slate-300 leading-none">LAST PLAYED</div><div class="mt-4 text-6xl font-black leading-tight break-words" style="color:${lastCardColor}">${lastCardText}</div>`;
+              el.appendChild(lastUnderDeal);
+              dealBottomOffset = 510;
+            } else {
+              if (isHost()) {
+                const sec = Number(state.roomMeta.turnTimerSec) || 0;
+                const timerBtn = document.createElement('button');
+                timerBtn.type = 'button';
+                timerBtn.id = 'btn-seq-timer';
+                timerBtn.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Timer';
+                timerBtn.className = 'w-[252px] py-7 rounded-2xl bg-slate-900/95 hover:bg-slate-800 border-4 border-amber-400/90 text-amber-200 font-black text-4xl tracking-wide shadow-2xl transition cursor-pointer';
+                timerBtn.style.position = 'absolute';
+                timerBtn.style.top = 'calc(100% + 26px)';
+                timerBtn.style.left = '50%';
+                timerBtn.style.transform = 'translateX(-50%)';
+                timerBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openTimerModal === 'function') window.__openTimerModal(); };
+                el.appendChild(timerBtn);
+              }
+              const lastUnderTimer = document.createElement('div');
+              lastUnderTimer.id = 'seq-deck-last-played';
+              lastUnderTimer.className = 'w-[300px] min-h-[340px] px-5 py-8 rounded-2xl bg-[#0e1f19]/95 border-2 border-emerald-500/60 flex flex-col items-center justify-center text-center shadow-2xl';
+              lastUnderTimer.style.position = 'absolute';
+              lastUnderTimer.style.top = isHost() ? 'calc(100% + 150px)' : 'calc(100% + 26px)';
+              lastUnderTimer.style.left = '50%';
+              lastUnderTimer.style.transform = 'translateX(-50%)';
+              const lastCardText = (state.roomMeta.seqLastCard || '—');
+              const lastCardColor = lightTeamColorForHex(state.roomMeta.seqLastCardColor);
+              lastUnderTimer.innerHTML = `<div class="text-3xl font-black uppercase tracking-wider text-slate-300 leading-none">LAST PLAYED</div><div class="mt-4 text-6xl font-black leading-tight break-words" style="color:${lastCardColor}">${lastCardText}</div>`;
+              el.appendChild(lastUnderTimer);
+              dealBottomOffset = isHost() ? 510 : 380;
             }
           }
         } else if (item.type === 'chip') {
@@ -1689,7 +1927,14 @@ window.__firebase_config = {
     }
 
     function renderHand() {
-      const box = $('hand-cards'); $('hand-count').textContent = state.myHand.length; if (!box) return;
+      const box = $('hand-cards'); $('hand-count').textContent = state.myHand.length;
+      const teamBadge = $('my-hand-team-badge');
+      if (teamBadge) {
+        const myCol = getMyTeamColor();
+        const myTeamName = teamNameForHex(myCol);
+        teamBadge.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${myCol}"></span><span>${myTeamName} Team</span>`;
+      }
+      if (!box) return;
       const board = getSequenceBoard(), isMyTurn = state.roomMeta.turnPlayerId === state.userId;
       const endTurnBar = $('hand-end-turn-bar');
       if (endTurnBar) endTurnBar.classList.toggle('hidden', !(board && isMyTurn && !state.roomMeta.seqWinner));
@@ -1793,9 +2038,17 @@ window.__firebase_config = {
       const board = getSequenceBoard(), hud = $('sequence-hud');
       hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); if (!board) return;
       const meta = state.roomMeta, isMyTurn = meta.turnPlayerId === state.userId, active = state.players[meta.turnPlayerId], me = state.players[state.userId];
-      $('seq-turn-status').textContent = meta.seqDraw ? '🤝 Draw Game!' : (meta.seqWinner ? `🏆 ${meta.seqWinner} Wins!` : (isMyTurn ? (state.pendingSeqPlay ? 'Your Turn (Click End Turn)' : 'Your Turn') : (active ? `${active.name}'s Turn` : 'Waiting...')));
-      $('seq-last-card').textContent = meta.seqLastCard || '—';
+            const turnOrder = getColorInterleavedTurnOrder(state.players);
+      const curOrdIdx = turnOrder.findIndex(p => p.id === meta.turnPlayerId);
+      const nextOrd = turnOrder.length > 1 && curOrdIdx !== -1 ? turnOrder[(curOrdIdx + 1) % turnOrder.length] : null;
+      const nextHint = nextOrd ? ` · Next: ${nextOrd.name} (${teamNameForHex(nextOrd.teamColor || nextOrd.color)})` : '';
+      $('seq-turn-status').textContent = meta.seqDraw ? '🤝 Draw Game!' : (meta.seqWinner ? `🏆 ${meta.seqWinner} Wins!` : (isMyTurn ? (state.pendingSeqPlay ? `Your Turn (Click End Turn)${nextHint}` : `Your Turn${nextHint}`) : (active ? `${active.name}'s Turn${nextHint}` : 'Waiting...')));
       const goal = meta.seqSetsToWin || 2;
+      const pCount = Object.keys(state.players).length;
+      const tCount = computeTeamPaletteForCount(Math.max(1, pCount)).length;
+      const goalText = pCount > 3 ? `Goal: ${goal} ${goal === 1 ? 'Set' : 'Sets'} (${tCount}-Team)` : `Goal: ${goal} ${goal === 1 ? 'Set' : 'Sets'}`;
+      const hdrGoal = $('header-seq-goal');
+      if (hdrGoal) hdrGoal.textContent = goalText;
       const rosterEl = $('seq-team-roster');
       if (rosterEl) {
         const playersSorted = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
@@ -1809,16 +2062,13 @@ window.__firebase_config = {
         rosterEl.innerHTML = [...buckets.entries()]
           .filter(([, names]) => names.length > 0)
           .map(([col, names]) => `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1b222d] border border-slate-600/80 text-[10px] font-semibold text-slate-100">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1b222d] border border-slate-600/80 text-[11px] font-semibold text-slate-100 whitespace-nowrap">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${col}"></span>
               <span class="font-bold">${teamNameForHex(col)}:</span>
-              <span class="truncate max-w-[160px]">${names.join(', ')}</span>
+              <span>${names.join(', ')}</span>
             </span>
           `).join('');
       }
-      const pCount = Object.keys(state.players).length;
-      const tCount = computeTeamPaletteForCount(Math.max(1, pCount)).length;
-      $('seq-win-goal').textContent = pCount > 3 ? `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win (${tCount}-Team)` : `${goal} ${goal === 1 ? 'Set' : 'Sets'} to Win`;
       const dealEl = $('btn-seq-deal'); if (dealEl) dealEl.classList.toggle('hidden', !isHost() || !!(me && me.seqDealt));
       const hasBots = Object.values(state.players).some(p => p.isBot);
       const speedBtn = $('btn-seq-bot-speed');
@@ -1864,6 +2114,78 @@ window.__firebase_config = {
       if (mSpeed) { const spd = meta.botSpeed || 'normal'; mSpeed.textContent = `🤖 ${spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal')}`; mSpeed.classList.toggle('hidden', !hasBots); mSpeed.onclick = () => openBotSpeedModal(); }
       const mCenter = $('m-btn-center');
       if (mCenter) mCenter.onclick = () => centerTable();
+      const mTableCenter = $('m-table-center-btn');
+      if (mTableCenter) mTableCenter.onclick = () => centerTable();
+      const mLastVal = $('m-last-played-val');
+      if (mLastVal) mLastVal.textContent = (meta.seqLastCard || '—').split(' ')[0];
+      const mGoal = $('m-goal-pill');
+      if (mGoal) mGoal.textContent = `Goal: ${goal} ${goal === 1 ? 'Set' : 'Sets'}`;
+      const mTurns = $('m-btn-turns');
+      if (mTurns) mTurns.onclick = () => $('panel-scores')?.classList.toggle('hidden');
+      const mAssign = $('m-assign-teams-btn');
+      if (mAssign) {
+        const showMAssign = !!(isHost() && !meta.seqTeamsLocked && !anyDealt);
+        mAssign.classList.toggle('hidden', !showMAssign);
+        mAssign.onclick = () => $('btn-seq-assign-teams')?.click();
+      }
+      const rosterChipsHtml = (() => {
+        const playersSorted = getColorInterleavedTurnOrder(state.players);
+        if (!playersSorted.length) return '';
+        const activeIdx = Math.max(0, playersSorted.findIndex(p => p.id === meta.turnPlayerId));
+        const orderedFromTurn = [...playersSorted.slice(activeIdx), ...playersSorted.slice(0, activeIdx)];
+        const visible = orderedFromTurn.slice(0, 3);
+        const extra = Math.max(0, orderedFromTurn.length - visible.length);
+        const chips = visible.map((p, idx) => {
+          const col = PLAYER_COLORS.includes(p.teamColor || p.color) ? (p.teamColor || p.color) : PLAYER_COLORS[0];
+          const init = p.isBot ? (p.name || 'B').replace(/^Bot\s+/i, '')[0].toUpperCase() : (p.name || '?')[0].toUpperCase();
+          const isCur = idx === 0;
+          const ringCls = isCur ? 'border-2 border-amber-300 ring-2 ring-amber-300/70' : 'border border-white/75';
+          return `<button type="button" data-open-roster title="${p.name} (${teamNameForHex(col)})" class="inline-flex items-center gap-0.5 pr-1 rounded-full bg-slate-900/90 border border-slate-700 shrink-0 cursor-pointer"><span class="w-4 h-4 rounded-full ${ringCls} flex items-center justify-center text-[8px] font-black text-white" style="background:${col}">${init}</span></button>`;
+        }).join('');
+        return extra > 0 ? `${chips}<button type="button" data-open-roster class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[9px] font-bold text-slate-200 shrink-0 cursor-pointer">+${extra}</button>` : chips;
+      })();
+      const mTopRoster = $('m-top-roster');
+      if (mTopRoster) {
+        mTopRoster.innerHTML = rosterChipsHtml;
+        mTopRoster.querySelectorAll('[data-open-roster]').forEach(el => {
+          el.onclick = (e) => { e.stopPropagation(); openTeamRosterModal(); };
+        });
+      }
+      const mRoster = $('m-tray-roster');
+      if (mRoster) mRoster.innerHTML = rosterChipsHtml;
+      const mTrayCtrl = $('m-tray-controls');
+      if (mTrayCtrl) {
+        mTrayCtrl.innerHTML = '';
+        if (hasBots) {
+          const spd = meta.botSpeed || 'normal';
+          const spdLabel = spd === 'superfast' ? 'Superfast' : (spd === 'fast' ? 'Fast' : 'Normal');
+          const speedClone = document.createElement('button');
+          speedClone.type = 'button';
+          speedClone.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/70 text-sky-200 font-bold text-[11px] whitespace-nowrap';
+          speedClone.textContent = `🤖 Speed: ${spdLabel}`;
+          speedClone.onclick = (e) => { e.stopPropagation(); openBotSpeedModal(); };
+          mTrayCtrl.appendChild(speedClone);
+        }
+        if (showTb) {
+          const tbClone = document.createElement('button');
+          tbClone.type = 'button';
+          tbClone.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/70 text-amber-200 font-bold text-[11px] whitespace-nowrap';
+          tbClone.textContent = `Tiebreaker: ${enabled ? 'ON' : 'OFF'}`;
+          tbClone.onclick = toggleTb;
+          mTrayCtrl.appendChild(tbClone);
+        }
+        const deadClone = document.createElement('button');
+        deadClone.type = 'button';
+        deadClone.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] whitespace-nowrap';
+        deadClone.textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`;
+        deadClone.onclick = () => {
+          state.avoidDeadDraws = !state.avoidDeadDraws;
+          const mainDead = $('btn-toggle-dead-draw');
+          if (mainDead) mainDead.textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`;
+          renderSequenceHud();
+        };
+        mTrayCtrl.appendChild(deadClone);
+      }
     }
 
     function renderSequenceWinBanner() {
@@ -1886,7 +2208,7 @@ window.__firebase_config = {
     function renderTurnBanner() {
       const banner = $('turn-banner');
       if (!state.roomCode || state.roomMeta.seqWinner) { banner.classList.add('hidden'); return; }
-      const list = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const list = getColorInterleavedTurnOrder(state.players);
       const curIdx = list.findIndex(p => p.id === state.roomMeta.turnPlayerId); if (curIdx === -1) return;
       const turnKey = `${state.roomMeta.turnPlayerId}_${state.roomMeta.turnNumber || 1}`;
       const isNew = state.lastTurnBannerKey !== turnKey; state.lastTurnBannerKey = turnKey;
@@ -2092,13 +2414,13 @@ window.__firebase_config = {
                 await dbDelete(itemDoc(roomAtStart, move.target.id));
                 if (state.roomMeta.seqFullBoardDraws || state.roomMeta.seqBoardFullActive) await dbUpdate(roomDoc(roomAtStart), { seqFullBoardDraws: 0, seqBoardFullActive: false });
                 const targetColor = move.target.color || '#ef4444';
-                await dbUpdate(roomDoc(roomAtStart), { seqLastCard: `${label} Remove (${latestBot.name})`, seqJackAlert: { id: genId('jalert'), kind: 'remove', actorName: latestBot.name, color: targetColor, cardLabel: label } });
+                await dbUpdate(roomDoc(roomAtStart), { seqLastCard: `${label} Remove (${latestBot.name})`, seqLastCardColor: latestBot.teamColor || latestBot.color, seqJackAlert: { id: genId('jalert'), kind: 'remove', actorName: latestBot.name, color: targetColor, cardLabel: label } });
                 showJackAlert('remove', latestBot.name, targetColor, label);
                 await logActivity(`🤖 ${latestBot.name} played ${label} and removed a chip.`);
               } else {
                 const pos = getSeqCellChipCoords(board, move.r, move.c);
                 await dbSet(itemDoc(roomAtStart, genId('chip')), { type: 'chip', color: latestBot.teamColor || latestBot.color, label: '', x: pos.x, y: pos.y, rot: 0, z: 25, locked: true, seqR: move.r, seqC: move.c, seqWin: false });
-                const botRoomPatch = { seqLastCard: `${label} (${latestBot.name})` };
+                const botRoomPatch = { seqLastCard: `${label} (${latestBot.name})`, seqLastCardColor: latestBot.teamColor || latestBot.color };
                 if (isTwoEyedJack(card)) {
                   const botCol = latestBot.teamColor || latestBot.color;
                   botRoomPatch.seqJackAlert = { id: genId('jalert'), kind: 'wild', actorName: latestBot.name, color: botCol, cardLabel: label };
@@ -2242,7 +2564,7 @@ window.__firebase_config = {
             }
           }
           if (isCreate || !snap.exists()) {
-            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqTiebreakerMode: false, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
+            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqTiebreakerMode: true, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
           }
         } else {
           localStore.room = { surface: 'felt', activeGame: preset, hostId: state.userId, paused: false, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqSetsToWin: 2, seqLastCard: '—', seqWinner: '' };
@@ -2355,10 +2677,10 @@ window.__firebase_config = {
 
       if (preset === 'sequence') {
         const timerSec = await showModal({ title: 'Sequence — Turn Timer', desc: 'Timer starts after dealing (3-color teams enabled):', choices: [{ label: 'Off', value: 0, cls: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600' }, { label: '20s', value: 20 }, { label: '30s', value: 30 }, { label: '40s', value: 40 }] });
-        await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'sequence', paused: false, pausedAt: null, restartNonce: nextNonce, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: getSequenceSetsToWin(list.length, true), seqTiebreakerMode: false, seqLastCard: '—', seqPlayedThisTurn: false, seqPlayedAt: null, seqDeadExchangedThisTurn: false, seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, turnTimerSec: Number(timerSec) || 0, turnStartedAt: 0, turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
+        await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'sequence', paused: false, pausedAt: null, restartNonce: nextNonce, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: getSequenceSetsToWin(list.length, true), seqTiebreakerMode: true, seqLastCard: '—', seqPlayedThisTurn: false, seqPlayedAt: null, seqDeadExchangedThisTurn: false, seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, turnTimerSec: Number(timerSec) || 0, turnStartedAt: 0, turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
         const bx = 620, by = 120;
         await dbSet(itemDoc(state.roomCode, 'seq_board'), { type: 'sequence_board', x: bx, y: by, w: 1349, h: 1349, z: 1, locked: true });
-        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'Sequence Deck', x: bx - 300, y: by + 240, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
+        await dbSet(itemDoc(state.roomCode, 'seq_deck'), { type: 'deck', seqDeck: true, label: 'CARDS', x: bx - 300, y: by + 240, z: 10, locked: true, cardsJson: JSON.stringify(shuffleArray([...createStandardDeck(), ...createStandardDeck()])) });
         setTimeout(centerTable, 200);
       } else if (preset === 'catan') {
         await dbUpdate(roomDoc(state.roomCode), { surface: 'felt', activeGame: 'catan', paused: false, restartNonce: nextNonce, seqWinner: '', turnPlayerId: list[0]?.id || state.userId, turnNumber: 1 });
@@ -2386,10 +2708,49 @@ window.__firebase_config = {
       }
     }
 
+    function getColorInterleavedTurnOrder(playersMap) {
+      const sorted = Object.values(playersMap || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      if (sorted.length <= 1) return sorted;
+
+      // Group players by their team/color while preserving join order inside each color bucket
+      const colorOrder = [];
+      const buckets = new Map();
+      for (const p of sorted) {
+        const col = p.teamColor || p.color || PLAYER_COLORS[0];
+        if (!buckets.has(col)) {
+          colorOrder.push(col);
+          buckets.set(col, []);
+        }
+        buckets.get(col).push(p);
+      }
+
+      // If only 1 color exists, fall back to join order
+      if (colorOrder.length <= 1) return sorted;
+
+      // Round-robin across colors so no color/team plays twice before all other colors/teams get a turn,
+      // and every individual player gets a turn before any player repeats.
+      const interleaved = [];
+      let round = 0;
+      let added = true;
+      while (added) {
+        added = false;
+        for (const col of colorOrder) {
+          const members = buckets.get(col) || [];
+          if (round < members.length) {
+            interleaved.push(members[round]);
+            added = true;
+          }
+        }
+        round++;
+      }
+      return interleaved;
+    }
+
     async function advanceTurn() {
-      const list = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const list = getColorInterleavedTurnOrder(state.players);
       if (!list.length) return;
-      const next = list[(list.findIndex(p => p.id === state.roomMeta.turnPlayerId) + 1) % list.length];
+      const curIdx = list.findIndex(p => p.id === state.roomMeta.turnPlayerId);
+      const next = list[(curIdx + 1) % list.length];
       await dbUpdate(roomDoc(state.roomCode), { turnPlayerId: next.id, turnNumber: (state.roomMeta.turnNumber || 1) + 1, turnStartedAt: next.seqDealt ? Date.now() : 0, seqPlayedThisTurn: false, seqPlayedAt: null, autoEndAt: null, seqDeadExchangedThisTurn: false });
     }
 
@@ -2411,6 +2772,7 @@ window.__firebase_config = {
         if (action === 'place' && chipData) {
           await dbSet(itemDoc(state.roomCode, chipId || genId('chip')), chipData);
           roomPatch.seqLastCard = `${playedLabel} (${state.playerName})`;
+          roomPatch.seqLastCardColor = chipData.color || getMyTeamColor();
           if (isTwoEyedJack(card)) {
             roomPatch.seqJackAlert = { id: genId('jalert'), kind: 'wild', actorName: state.playerName, color: chipData.color || getMyTeamColor(), cardLabel: playedLabel };
             showJackAlert('wild', state.playerName, chipData.color || getMyTeamColor(), playedLabel);
@@ -2484,6 +2846,67 @@ window.__firebase_config = {
       }
       return { ok: true, summary, reason: '' };
     }
+
+    function openTeamRosterModal() {
+      const modal = $('team-roster-modal');
+      const wrap = $('team-roster-groups');
+      if (!modal || !wrap) return;
+      const list = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const order = getColorInterleavedTurnOrder(state.players);
+      const curId = state.roomMeta.turnPlayerId;
+      const curIdx = order.findIndex(p => p.id === curId);
+      const nextPlayer = order.length > 1 && curIdx !== -1 ? order[(curIdx + 1) % order.length] : null;
+
+      const buckets = new Map();
+      SEQUENCE_TEAM_COLORS.forEach(t => buckets.set(t.hex, []));
+      list.forEach(p => {
+        const col = PLAYER_COLORS.includes(p.teamColor || p.color) ? (p.teamColor || p.color) : PLAYER_COLORS[0];
+        if (!buckets.has(col)) buckets.set(col, []);
+        buckets.get(col).push(p);
+      });
+
+      const orderSummary = order.map((p, i) => {
+        const col = PLAYER_COLORS.includes(p.teamColor || p.color) ? (p.teamColor || p.color) : PLAYER_COLORS[0];
+        const tag = p.id === curId ? ' (NOW)' : (nextPlayer && p.id === nextPlayer.id ? ' (NEXT)' : '');
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#111419] border ${p.id === curId ? 'border-amber-400 text-amber-200 font-bold' : 'border-slate-700 text-slate-300'} text-[11px]"><span class="w-2 h-2 rounded-full" style="background:${col}"></span>${p.name}${tag}</span>`;
+      }).join('');
+
+      const groupsHtml = [...buckets.entries()]
+        .filter(([, members]) => members.length > 0)
+        .map(([col, members]) => {
+          const tName = teamNameForHex(col);
+          return `
+            <div class="rounded-xl border border-slate-700/80 bg-[#14171c] p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-sm font-extrabold text-white">
+                  <span class="w-3.5 h-3.5 rounded-full border border-white/60" style="background:${col}"></span>
+                  ${tName} Team
+                </span>
+                <span class="text-xs font-mono text-slate-400">${members.length} ${members.length === 1 ? 'player' : 'players'}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${members.map(p => {
+                  const isNow = p.id === curId;
+                  const isNext = !isNow && nextPlayer && p.id === nextPlayer.id;
+                  const badge = isNow ? ' · NOW' : (isNext ? ' · NEXT' : '');
+                  return `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isNow ? 'bg-emerald-950 border border-emerald-400 text-emerald-200' : 'bg-[#1e232b] border border-slate-700 text-slate-100'}">${p.name}${p.id === state.userId ? ' (You)' : ''}${p.isBot ? ' 🤖' : ''}${badge}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      wrap.innerHTML = `
+        <div class="rounded-xl border border-amber-500/40 bg-[#111722] p-3 space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Turn Rotation (Color-Alternating)</div>
+          <div class="flex flex-wrap gap-1.5">${orderSummary || '<span class="text-xs text-slate-400">—</span>'}</div>
+        </div>
+        ${groupsHtml}
+      `;
+      modal.classList.remove('hidden');
+    }
+    on('btn-close-team-roster', 'onclick', () => $('team-roster-modal')?.classList.add('hidden'));
+    on('btn-done-team-roster', 'onclick', () => $('team-roster-modal')?.classList.add('hidden'));
 
     function openManualTeamAssignmentModal() {
       const modal = $('team-assign-modal');
@@ -2606,7 +3029,7 @@ window.__firebase_config = {
         async function dealSequenceHands() {
       if (!isHost()) return;
       const deck = getSequenceDeck(); if (!deck) return;
-      const playersList = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const playersList = getColorInterleavedTurnOrder(state.players);
       if (!playersList.length) return;
       playShuffleSound();
       const dealNonce = (state.roomMeta.seqDealNonce || 0) + 1;
@@ -2753,15 +3176,59 @@ window.__firebase_config = {
       applyTransform();
     }, { passive: false });
 
-    const vp = $('table-viewport'); let panning = false, panPointerId = null, panMoved = false, captured = false, sx = 0, sy = 0, opx = 0, opy = 0;
+    const vp = $('table-viewport');
+    let panning = false, panPointerId = null, panMoved = false, captured = false, sx = 0, sy = 0, opx = 0, opy = 0;
+    const activePointers = new Map();
+    let pinchStartDist = 0, pinchStartZoom = 1, pinchWorldX = 0, pinchWorldY = 0;
+
+    const getPinchDist = () => {
+      const pts = [...activePointers.values()];
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    };
+    const getPinchMid = () => {
+      const pts = [...activePointers.values()];
+      if (pts.length < 2) return { x: 0, y: 0 };
+      const r = vp.getBoundingClientRect();
+      return {
+        x: (pts[0].x + pts[1].x) / 2 - r.left,
+        y: (pts[0].y + pts[1].y) / 2 - r.top
+      };
+    };
+
     vp.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      if (e.touches && e.touches.length > 1) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (e.target.closest('button, input, select, textarea, a')) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        panning = false;
+        pinchStartDist = getPinchDist();
+        pinchStartZoom = state.zoom;
+        const mid = getPinchMid();
+        pinchWorldX = (mid.x - state.panX) / pinchStartZoom;
+        pinchWorldY = (mid.y - state.panY) / pinchStartZoom;
+        panMoved = true;
+        return;
+      }
       panning = true; panPointerId = e.pointerId; panMoved = false; captured = false;
       sx = e.clientX; sy = e.clientY; opx = state.panX; opy = state.panY;
     });
     vp.addEventListener('pointermove', (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activePointers.size >= 2 && pinchStartDist > 0) {
+        const dist = getPinchDist();
+        if (dist > 0) {
+          const nextZoom = Math.max(0.2, Math.min(2.5, pinchStartZoom * (dist / pinchStartDist)));
+          const mid = getPinchMid();
+          state.zoom = nextZoom;
+          state.panX = Math.round(mid.x - pinchWorldX * nextZoom);
+          state.panY = Math.round(mid.y - pinchWorldY * nextZoom);
+          applyTransform();
+        }
+        return;
+      }
       if (!panning || e.pointerId !== panPointerId) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (!panMoved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
@@ -2772,6 +3239,8 @@ window.__firebase_config = {
       state.panX = opx + dx; state.panY = opy + dy; applyTransform();
     });
     const endPan = (e) => {
+      if (e && e.pointerId !== undefined) activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
       if (!panning || (e && e.pointerId !== panPointerId)) return;
       panning = false; panPointerId = null;
       if (captured) {
