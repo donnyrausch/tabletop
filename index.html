@@ -513,7 +513,7 @@
         <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-xs font-mono tracking-wider text-emerald-400 transition">
           <span id="header-room-code">------</span>
         </button>
-        <button id="btn-rename-player" type="button" title="Rename yourself" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-[11px] font-semibold text-amber-200 transition shrink-0">✏️ Name</button>
+        <button id="btn-rename-player" type="button" title="Rename yourself" class="hidden lg:inline-flex items-center px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-[11px] font-semibold text-amber-200 transition shrink-0">✏️ Name</button>
         <div id="header-players" class="hidden md:flex items-center -space-x-1.5 pl-1"></div>
       </div>
 
@@ -549,7 +549,7 @@
         <span id="m-turn-timer" class="hidden px-2 py-0.5 rounded-md bg-slate-900 border border-amber-500/60 font-mono font-bold text-[10px] text-amber-300 whitespace-nowrap"></span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        <button id="m-btn-rename" type="button" title="Rename yourself" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-200 font-bold text-[10px] whitespace-nowrap">✏️ Name</button>
+        <button id="m-btn-rename" type="button" title="Rename yourself" class="inline-flex lg:hidden items-center px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/60 text-amber-200 font-bold text-[10px] whitespace-nowrap">✏️ Name</button>
         <span id="m-goal-pill" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-900 border border-amber-500/50 text-amber-300 font-bold text-[10px] whitespace-nowrap"></span>
         <button id="m-btn-turns" type="button" class="hidden lg:hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[10px] whitespace-nowrap">Total</button>
         <button id="m-btn-timer" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
@@ -772,7 +772,7 @@
   </div>
 
   <!-- MANUAL TEAM ASSIGNMENT MODAL -->
-  <div id="team-assign-modal" class="hidden fixed inset-0 z-[72] modal-backdrop flex items-center justify-center p-4">
+  <div id="team-assign-modal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md bg-[#1e232b] border border-slate-700 rounded-2xl shadow-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -1013,6 +1013,13 @@ window.__firebase_config = {
     }
 
     let audioCtx = null;
+    const SOUND_NORMALIZE_GAIN = 1.35;
+    function normGain(val, minG = 0.07, maxG = 0.24) {
+      return Math.max(minG, Math.min(maxG, val * SOUND_NORMALIZE_GAIN));
+    }
+    function isPreviewingOffTurn() {
+      return !!(state.roomCode && state.roomMeta.turnPlayerId && state.roomMeta.turnPlayerId !== state.userId && (state.selectedHandIdx !== null || state.previewSeqPlay));
+    }
     function unlockAudio() {
       try {
         if (!audioCtx) {
@@ -1038,7 +1045,7 @@ window.__firebase_config = {
           const t = now + idx * 0.14;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.linearRampToValueAtTime(normGain(0.16), t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.6);
@@ -1058,7 +1065,7 @@ window.__firebase_config = {
           const t = now + idx * 0.09;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          gain.gain.linearRampToValueAtTime(normGain(0.14), t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.35);
@@ -1079,7 +1086,7 @@ window.__firebase_config = {
           const t = now + idx * 0.075;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.17, t + 0.015);
+          gain.gain.linearRampToValueAtTime(normGain(0.17), t + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.38);
@@ -1101,7 +1108,7 @@ window.__firebase_config = {
           osc.frequency.setValueAtTime(freq, t);
           osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.16);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+          gain.gain.linearRampToValueAtTime(normGain(0.12), t + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.24);
@@ -1128,7 +1135,7 @@ window.__firebase_config = {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(n.f, now + n.t);
           gain.gain.setValueAtTime(0.0001, now + n.t);
-          gain.gain.linearRampToValueAtTime(0.16, now + n.t + 0.025);
+          gain.gain.linearRampToValueAtTime(normGain(0.16), now + n.t + 0.025);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.05);
@@ -1154,7 +1161,7 @@ window.__firebase_config = {
           osc.frequency.setValueAtTime(n.f, now + n.t);
           osc.frequency.linearRampToValueAtTime(n.f * 0.96, now + n.t + n.d);
           gain.gain.setValueAtTime(0.0001, now + n.t);
-          gain.gain.linearRampToValueAtTime(0.07, now + n.t + 0.04);
+          gain.gain.linearRampToValueAtTime(normGain(0.07), now + n.t + 0.04);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.05);
@@ -1193,6 +1200,7 @@ window.__firebase_config = {
       } catch (e) {}
     }
     function playSelectSound() {
+      if (isPreviewingOffTurn()) return;
       if (state.chimeMuted) return;
       try {
         unlockAudio();
@@ -1204,13 +1212,14 @@ window.__firebase_config = {
         osc.frequency.setValueAtTime(660, now);
         osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+        gain.gain.linearRampToValueAtTime(normGain(0.08), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.08);
       } catch (e) {}
     }
     function playDeselectSound() {
+      if (isPreviewingOffTurn()) return;
       if (state.chimeMuted) return;
       try {
         unlockAudio();
@@ -1222,13 +1231,14 @@ window.__firebase_config = {
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(340, now + 0.065);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.065, now + 0.008);
+        gain.gain.linearRampToValueAtTime(normGain(0.065), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.09);
       } catch (e) {}
     }
     function playClaimSquareSound() {
+      if (isPreviewingOffTurn()) return;
       if (state.chimeMuted) return;
       try {
         unlockAudio();
@@ -1270,7 +1280,7 @@ window.__firebase_config = {
         osc.frequency.setValueAtTime(320, now);
         osc.frequency.exponentialRampToValueAtTime(140, now + 0.13);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.linearRampToValueAtTime(normGain(0.08), now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.16);
@@ -1289,7 +1299,7 @@ window.__firebase_config = {
           const t = now + i * 0.06;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
+          gain.gain.linearRampToValueAtTime(normGain(0.09), t + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.15);
@@ -1310,7 +1320,7 @@ window.__firebase_config = {
           const t = now + idx * 0.08;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+          gain.gain.linearRampToValueAtTime(normGain(0.11), t + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.18);
@@ -1330,7 +1340,7 @@ window.__firebase_config = {
           const t = now + i * 0.085;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+          gain.gain.linearRampToValueAtTime(normGain(0.11), t + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.17);
@@ -1350,7 +1360,7 @@ window.__firebase_config = {
           const t = now + i * 0.065;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.1, t + 0.012);
+          gain.gain.linearRampToValueAtTime(normGain(0.1), t + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.16);
@@ -1370,7 +1380,7 @@ window.__firebase_config = {
           const t = now + i * 0.075;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.09, t + 0.012);
+          gain.gain.linearRampToValueAtTime(normGain(0.09), t + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.15);
@@ -1390,7 +1400,7 @@ window.__firebase_config = {
           const t = now + i * 0.06;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.08, t + 0.01);
+          gain.gain.linearRampToValueAtTime(normGain(0.08), t + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.13);
@@ -1409,7 +1419,7 @@ window.__firebase_config = {
         osc.frequency.setValueAtTime(opening ? 480 : 620, now);
         osc.frequency.exponentialRampToValueAtTime(opening ? 720 : 420, now + 0.075);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.085, now + 0.01);
+        gain.gain.linearRampToValueAtTime(normGain(0.085), now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.1);
@@ -1428,7 +1438,7 @@ window.__firebase_config = {
           const t = now + i * 0.065;
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+          gain.gain.linearRampToValueAtTime(normGain(0.11), t + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + 0.14);
@@ -1447,7 +1457,7 @@ window.__firebase_config = {
         osc.frequency.setValueAtTime(780, now);
         osc.frequency.exponentialRampToValueAtTime(1040, now + 0.045);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.085, now + 0.008);
+        gain.gain.linearRampToValueAtTime(normGain(0.085), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.07);
@@ -1463,7 +1473,7 @@ window.__firebase_config = {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(rem === 1 ? 880 : 740, now);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.012);
+        gain.gain.linearRampToValueAtTime(normGain(0.09), now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.18);
@@ -1745,6 +1755,15 @@ window.__firebase_config = {
       if (vp) { vp.classList.remove('surface-felt', 'surface-grid', 'surface-checker'); vp.classList.add(`surface-${state.roomMeta.surface || 'felt'}`); }
     }
 
+    function isGameStarted() {
+      const anyDealt = Object.values(state.players || {}).some(p => !!p.seqDealt);
+      if (anyDealt) return true;
+      const board = getSequenceBoard();
+      if (board) {
+        return isGameInProgress(state.roomMeta, state.players);
+      }
+      return (state.roomMeta.turnNumber || 1) > 1 || !!state.roomMeta.seqPlayedThisTurn;
+    }
     const isViewer = (p) => !!(p && p.role === 'viewer');
     const getMaxPlayers = () => Math.max(2, Math.min(12, Number(state.roomMeta.maxPlayers) || 6));
     function getActivePlayersList() {
@@ -2012,16 +2031,14 @@ window.__firebase_config = {
       const board = getSequenceBoard();
       if (isViewer(state.players[state.userId]) || !board || state.roomMeta.seqWinner || state.roomMeta.paused) return;
       if (state.roomMeta.turnPlayerId !== state.userId) {
+        state.suppressPreviewAudio = true;
         const valP = SEQUENCE_LAYOUT[r][c];
-        const pStaged = (state.previewSeqPlay && state.previewSeqPlay.action === 'place') ? state.previewSeqPlay : null;
-        const pOcc = !!getChipAt(r, c) || (pStaged && pStaged.chipData && pStaged.chipData.seqR === r && pStaged.chipData.seqC === c);
-        if (valP === 'FREE' || pOcc || state.selectedHandIdx === null) return;
-        const cardP = state.myHand[state.selectedHandIdx];
+        const pOcc = !!getChipAt(r, c);
+        if (valP === 'FREE' || pOcc) return;
+        const cardP = (state.selectedHandIdx !== null) ? state.myHand[state.selectedHandIdx] : (state.previewSeqPlay?.card || null);
         if (!cardP || cardP.kind !== 'card' || isOneEyedJack(cardP) || (!isTwoEyedJack(cardP) && `${cardP.rank}${cardP.suit}` !== valP)) return;
         const posP = getSeqCellChipCoords(board, r, c);
-        playClaimSquareSound();
         state.previewSeqPlay = { action: 'place', chipId: 'preview_chip', chipData: { type: 'chip', color: getMyTeamColor(), label: '', x: posP.x, y: posP.y, rot: 0, z: 25, locked: true, seqR: r, seqC: c, seqWin: false }, card: cardP, cardKey: cardKeyOf(cardP), playedLabel: cardKeyOf(cardP) };
-        state.selectedHandIdx = null;
         renderHand(); renderItems();
         return;
       }
@@ -2160,10 +2177,13 @@ window.__firebase_config = {
               cell.className = `relative rounded-lg flex items-center justify-center font-black bg-white text-[40px] leading-none ${isRed ? 'text-red-600' : 'text-slate-900'} ${hint}`;
               cell.innerHTML = `<span class="seq-cell-text">${val}</span>`;
               if (chip) {
+                const isPrev = !!chip._preview;
                 const chipEl = document.createElement('div');
-                chipEl.className = `w-[72px] h-[72px] rounded-full border-4 border-white shadow-xl flex items-center justify-center text-white font-bold ${chip.seqWin ? 'seq-win-chip' : ''} ${removable ? 'seq-remove-target' : ''}`;
+                chipEl.className = isPrev
+                  ? 'w-[72px] h-[72px] rounded-full border-4 border-dashed border-amber-200 opacity-85 shadow-xl flex items-center justify-center text-white font-black text-xs'
+                  : `w-[72px] h-[72px] rounded-full border-4 border-white shadow-xl flex items-center justify-center text-white font-bold ${chip.seqWin ? 'seq-win-chip' : ''} ${removable ? 'seq-remove-target' : ''}`;
                 chipEl.style.backgroundColor = baseCol;
-                let inner = removable ? '<span class="text-2xl font-black">✕</span>' : (chip.seqWin ? '★' : (chip.label || ''));
+                let inner = isPrev ? 'PREVIEW' : (removable ? '<span class="text-2xl font-black">✕</span>' : (chip.seqWin ? '★' : (chip.label || '')));
                 chipEl.innerHTML = inner;
                 cell.appendChild(chipEl);
               }
@@ -2387,7 +2407,7 @@ window.__firebase_config = {
             if (state.roomMeta.seqWinner) return;
             if (!isMyTurn) {
               const nextIdx = state.selectedHandIdx === idx ? null : idx;
-              if (nextIdx === null) { playDeselectSound(); state.previewSeqPlay = null; } else playSelectSound();
+              if (nextIdx === null) state.previewSeqPlay = null;
               state.selectedHandIdx = nextIdx;
               renderHand(); renderItems();
               return;
@@ -2497,6 +2517,8 @@ window.__firebase_config = {
 
     function renderSequenceHud() {
       const board = getSequenceBoard(), hud = $('sequence-hud');
+      const mBar = $('mobile-seq-bar');
+      if (mBar) mBar.classList.toggle('hidden', !state.roomCode);
       hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); if (!board) return;
       const meta = state.roomMeta, isMyTurn = meta.turnPlayerId === state.userId, active = state.players[meta.turnPlayerId], me = state.players[state.userId];
             const turnOrder = getColorInterleavedTurnOrder(state.players);
@@ -2733,7 +2755,16 @@ window.__firebase_config = {
       const deadBtn = $('btn-toggle-dead-draw'); if (deadBtn) deadBtn.classList.toggle('hidden', !isSeq);
       $('btn-room-invite').classList.toggle('hidden', !host);
       $('btn-seq-timer').classList.toggle('hidden', !host);
-
+      const started = isGameStarted();
+      const hdrRename = $('btn-rename-player');
+      const mobRename = $('m-btn-rename');
+      if (hdrRename) {
+        hdrRename.classList.toggle('lg:hidden', started);
+        if (started) hdrRename.classList.add('hidden');
+      }
+      if (mobRename) {
+        mobRename.classList.toggle('hidden', started || window.innerWidth >= 1024);
+      }
     }
 
     function renderActivityLog() {
@@ -3690,6 +3721,10 @@ window.__firebase_config = {
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
     async function promptRenamePlayer() {
       if (!state.roomCode) return;
+      if (isGameStarted()) {
+        showPresenceToast('Names cannot be changed after the game starts.');
+        return;
+      }
       const current = state.players[state.userId]?.name || state.playerName || '';
       const nextNameRaw = await showModal({ title: 'Rename Player', desc: 'Enter a new display name for this match.', inputVal: current, confirmText: 'Save Name' });
       if (!nextNameRaw) return;
