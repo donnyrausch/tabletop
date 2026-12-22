@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#0f2920" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Tabletop — Virtual Board & Card Game Table</title>
+  <title>Tabletop v34 — Virtual Board & Card Game Table</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -927,7 +930,7 @@ window.__firebase_config = {
       previewSeqPlay: null, previewMovingChipId: null,
       pendingSeqPlay: null, movingChipId: null, avoidDeadDraws: true, chipDisplayMode: 'cell', localChipBorderPx: 6, localChipStyle: 'bold',
       chimeMuted: false, lastChimeTurnKey: '', lastTurnBannerKey: '',
-      lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '', lastSeqDealNonce: 0,
+      lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '', lastSeqDealNonce: 0, lastSharedSoundId: '',
       autoEndTriggeredKey: '', turnTimeoutTriggeredKey: '',
       botBusyTurnKey: '', editMode: false,
       panX: 0, panY: 0, zoom: 1, topZ: 100, sidebarOpen: false
@@ -1711,7 +1714,18 @@ window.__firebase_config = {
       const prevJackAlert = state.roomMeta.seqJackAlert;
       const prevDraw = !!state.roomMeta.seqDraw;
       const prevWinner = state.roomMeta.seqWinner;
+      const prevSoundEvt = state.roomMeta.seqSoundEvent;
       state.roomMeta = { ...state.roomMeta, ...data };
+      if (data.seqSoundEvent && data.seqSoundEvent.id && data.seqSoundEvent.id !== state.lastSharedSoundId && data.seqSoundEvent !== prevSoundEvt) {
+        state.lastSharedSoundId = data.seqSoundEvent.id;
+        const kind = data.seqSoundEvent.kind;
+        if (kind === 'shuffle') playShuffleSound();
+        else if (kind === 'five_in_row') playFiveInRowSound();
+        else if (kind === 'match_win') playMatchWinSound();
+        else if (kind === 'draw') playSadDrawSound();
+        else if (kind === 'jack_wild') playJackWildSound();
+        else if (kind === 'jack_remove') playJackRemoveSound();
+      }
       if (data.seqJackAlert && data.seqJackAlert.id && data.seqJackAlert.id !== state.lastJackAlertId && data.seqJackAlert !== prevJackAlert) {
         state.lastJackAlertId = data.seqJackAlert.id;
         showJackAlert(data.seqJackAlert.kind, data.seqJackAlert.actorName, data.seqJackAlert.color, data.seqJackAlert.cardLabel);
@@ -2374,6 +2388,17 @@ window.__firebase_config = {
 
     function renderHand() {
       const box = $('hand-cards'); $('hand-count').textContent = state.myHand.length;
+      const board = getSequenceBoard(), isMyTurn = state.roomMeta.turnPlayerId === state.userId;
+      const handHint = $('hand-hint');
+      if (handHint && board) {
+        if (!isMyTurn && state.selectedHandIdx !== null) {
+          handHint.textContent = 'Preview mode: tap a highlighted space to preview (local only, silent).';
+        } else if (isMyTurn) {
+          handHint.textContent = state.pendingSeqPlay ? 'Play staged — click End Turn → to lock it in.' : 'Tap a card, then tap a matching space on the board.';
+        } else {
+          handHint.textContent = 'Tap any card to preview matching spaces.';
+        }
+      }
       const teamBadge = $('my-hand-team-badge');
       if (teamBadge) {
         const myCol = getMyTeamColor();
@@ -2381,7 +2406,6 @@ window.__firebase_config = {
         teamBadge.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${myCol}"></span><span>${myTeamName} Team</span>`;
       }
       if (!box) return;
-      const board = getSequenceBoard(), isMyTurn = state.roomMeta.turnPlayerId === state.userId;
       const endTurnBar = $('hand-end-turn-bar');
       if (endTurnBar) endTurnBar.classList.toggle('hidden', !(board && isMyTurn && !state.roomMeta.seqWinner));
       if (!state.myHand.length) {
@@ -3120,7 +3144,7 @@ window.__firebase_config = {
         await logActivity(`${state.playerName} joined (${teamNameForHex(assignedColor)} team).`, 'sys', assignedColor);
         if (isCreate && botCount > 0) await spawnBots(botCount, botDifficulty);
         if (isCreate) await loadGamePreset(preset);
-        else setTimeout(centerTable, 220);
+        else { setTimeout(centerTable, 220); setTimeout(centerTable, 700); }
       } catch (err) { const st = $('lobby-status'); st.textContent = err.message || 'Connection error'; st.classList.remove('hidden'); }
     }
 
@@ -3661,6 +3685,7 @@ window.__firebase_config = {
         turnNumber: (state.roomMeta.turnNumber || 1) + 1
       };
       roomPatch.turnStartedAt = (starter && !starter.isBot) ? Date.now() : 0;
+      roomPatch.seqSoundEvent = { id: genId('snd'), kind: 'shuffle', ts: Date.now() };
       await dbUpdate(roomDoc(state.roomCode), roomPatch);
       await logActivity(`🃏 ${state.playerName} shuffled and dealt ${n} cards to all ${playersList.length} players.`);
       renderHand();
@@ -3897,11 +3922,20 @@ window.__firebase_config = {
         if (endBtn) endBtn.textContent = `End Turn (${rem}s) →`; timerEl.classList.remove('hidden'); timerEl.textContent = `Auto-End: ${rem}s`; if (mTimerEl) { mTimerEl.classList.remove('hidden'); mTimerEl.textContent = `${rem}s`; }
         if (rem === 0 && isMyTurn && state.autoEndTriggeredKey !== turnKey) { state.autoEndTriggeredKey = turnKey; completeSequenceEndTurn(true); }
       } else if (m.turnTimerSec > 0 && m.turnStartedAt) {
-        const rem = Math.max(0, Math.ceil((m.turnStartedAt + m.turnTimerSec * 1000 - now) / 1000));
+        const deadline = m.turnStartedAt + m.turnTimerSec * 1000;
+        const rem = Math.max(0, Math.ceil((deadline - now) / 1000));
         if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.remove('hidden'); timerEl.textContent = `⏱ ${rem}s left`; if (mTimerEl) { mTimerEl.classList.remove('hidden'); mTimerEl.textContent = `⏱ ${rem}s`; }
         timerEl.className = rem <= 5 ? 'mt-2 px-2.5 py-1 rounded-xl bg-rose-600 text-white font-mono font-black text-lg text-center timer-urgent' : 'mt-2 pt-1.5 border-t border-white/15 font-mono font-bold text-xs text-amber-300';
         if (rem <= 5 && isMyTurn) { const k = `${turnKey}_${rem}`; if (state.lastUrgentBeepKey !== k) { state.lastUrgentBeepKey = k; playUrgentBeep(rem); } }
-        if (rem === 0 && isMyTurn && state.turnTimeoutTriggeredKey !== turnKey) { state.turnTimeoutTriggeredKey = turnKey; advanceTurn(); }
+        const overdueHost = isHost() && now >= deadline + 1500;
+        if (rem === 0 && (isMyTurn || overdueHost) && state.turnTimeoutTriggeredKey !== turnKey) {
+          state.turnTimeoutTriggeredKey = turnKey;
+          state.pendingSeqPlay = null;
+          state.selectedHandIdx = null;
+          state.movingChipId = null;
+          if (isMyTurn) logActivity(`⏱ ${state.playerName} ran out of time — turn skipped.`);
+          advanceTurn();
+        }
       } else { if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.add('hidden'); if (mTimerEl) mTimerEl.classList.add('hidden'); }
     }, 250);
 
