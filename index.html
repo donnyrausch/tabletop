@@ -2332,7 +2332,14 @@ window.__firebase_config = {
                 const deck = getSequenceDeck();
                 if (deck) {
                   const needed = Math.max(0, targetHandSize - state.myHand.length);
-                  if (needed > 0) await drawFromDeck(deck.id, needed, true);
+                  if (needed > 0) {
+                    let drawn = await drawCardsFromDeck(deck.id, needed, true);
+                    if (drawn.length < needed) {
+                      const fallback = await drawCardsFromDeck(deck.id, needed - drawn.length, false);
+                      drawn = [...drawn, ...fallback];
+                    }
+                    if (drawn.length) state.myHand.push(...drawn);
+                  }
                 }
                 const syncedHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
                 await dbUpdate(roomDoc(state.roomCode), { seqHands: syncedHands });
