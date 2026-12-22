@@ -1187,6 +1187,267 @@ window.__firebase_config = {
         }
       } catch (e) {}
     }
+    function playSelectSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      } catch (e) {}
+    }
+    function playDeselectSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.065);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+    function playClaimSquareSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // Tactile thud + crisp pop when claiming/filling a square
+        const thud = audioCtx.createOscillator();
+        const thudGain = audioCtx.createGain();
+        thud.type = 'triangle';
+        thud.frequency.setValueAtTime(210, now);
+        thud.frequency.exponentialRampToValueAtTime(85, now + 0.11);
+        thudGain.gain.setValueAtTime(0.0001, now);
+        thudGain.gain.linearRampToValueAtTime(0.16, now + 0.01);
+        thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+        thud.connect(thudGain); thudGain.connect(audioCtx.destination);
+        thud.start(now); thud.stop(now + 0.14);
+
+        const pop = audioCtx.createOscillator();
+        const popGain = audioCtx.createGain();
+        pop.type = 'sine';
+        pop.frequency.setValueAtTime(587.33, now + 0.03);
+        pop.frequency.exponentialRampToValueAtTime(987.77, now + 0.11);
+        popGain.gain.setValueAtTime(0.0001, now + 0.03);
+        popGain.gain.linearRampToValueAtTime(0.09, now + 0.045);
+        popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        pop.connect(popGain); popGain.connect(audioCtx.destination);
+        pop.start(now + 0.03); pop.stop(now + 0.15);
+      } catch (e) {}
+    }
+    function playStageRemoveSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.13);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+    function playDeadExchangeSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [440, 554.37].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const t = now + i * 0.06;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        });
+      } catch (e) {}
+    }
+    function playEndTurnSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // Crisp two-tone confirmation cue when ending a turn
+        [659.25, 493.88].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const t = now + idx * 0.08;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.18);
+        });
+      } catch (e) {}
+    }
+    function playPauseSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [440, 329.63].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const t = now + i * 0.085;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.17);
+        });
+      } catch (e) {}
+    }
+    function playResumeSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [329.63, 440, 587.33].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const t = now + i * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.1, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.16);
+        });
+      } catch (e) {}
+    }
+    function playLobbySound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [523.25, 392.0].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const t = now + i * 0.075;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.09, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        });
+      } catch (e) {}
+    }
+    function playResetSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [360, 260, 180].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          const t = now + i * 0.06;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.13);
+        });
+      } catch (e) {}
+    }
+    function playTotalDrawerSound(opening) {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(opening ? 480 : 620, now);
+        osc.frequency.exponentialRampToValueAtTime(opening ? 720 : 420, now + 0.075);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.085, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } catch (e) {}
+    }
+    function playSoundToggleSound(mutedNow) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freqs = mutedNow ? [587.33, 392.0] : [440, 659.25];
+        freqs.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const t = now + i * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.14);
+        });
+      } catch (e) {}
+    }
+    function playInviteClickSound() {
+      if (state.chimeMuted) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.045);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.085, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      } catch (e) {}
+    }
     function playUrgentBeep(rem) {
       if (state.chimeMuted) return;
       try {
@@ -1723,7 +1984,7 @@ window.__firebase_config = {
       const prevLastCard = state.pendingSeqPlay ? state.pendingSeqPlay.prevLastCard : (state.roomMeta.seqLastCard || '—');
       const chipId = genId('chip'), pos = getSeqCellChipCoords(board, r, c), playedLabel = cardKeyOf(card);
       const chipData = { type: 'chip', color: getMyTeamColor(), label: '', x: pos.x, y: pos.y, rot: 0, z: 25, locked: true, seqR: r, seqC: c, seqWin: false };
-      state.pendingSeqPlay = { action: 'place', chipId, chipData, card, cardKey: playedLabel, playedLabel, prevLastCard };
+      playClaimSquareSound(); state.pendingSeqPlay = { action: 'place', chipId, chipData, card, cardKey: playedLabel, playedLabel, prevLastCard };
       state.selectedHandIdx = null; state.movingChipId = null;
       await dbUpdate(roomDoc(state.roomCode), { seqPlayedThisTurn: true, seqPlayedAt: Date.now() });
       await evaluateSequenceWins(); renderHand(); renderItems();
@@ -1736,7 +1997,7 @@ window.__firebase_config = {
       if (selCard && isOneEyedJack(selCard) && chip.color !== myColor && !chip.seqWin) {
         const prevLastCard = state.pendingSeqPlay ? state.pendingSeqPlay.prevLastCard : (state.roomMeta.seqLastCard || '—');
         const removedCopy = { ...chip }, playedLabel = cardKeyOf(selCard);
-        state.pendingSeqPlay = { action: 'remove', removedChip: removedCopy, card: selCard, cardKey: playedLabel, playedLabel, prevLastCard };
+        playStageRemoveSound(); state.pendingSeqPlay = { action: 'remove', removedChip: removedCopy, card: selCard, cardKey: playedLabel, playedLabel, prevLastCard };
         state.selectedHandIdx = null;
         await dbUpdate(roomDoc(state.roomCode), { seqPlayedThisTurn: true, seqPlayedAt: Date.now() });
         await evaluateSequenceWins(); renderHand(); renderItems(); return;
@@ -2057,7 +2318,7 @@ window.__firebase_config = {
         btn.onclick = async () => {
           if (board && piece.kind === 'card') {
             if (state.roomMeta.seqWinner) return;
-            if (isStaged) { await undoPendingSeqPlay(); state.selectedHandIdx = null; renderHand(); renderItems(); return; }
+            if (isStaged) { playDeselectSound(); await undoPendingSeqPlay(); state.selectedHandIdx = null; renderHand(); renderItems(); return; }
             if (dead && state.roomMeta.turnPlayerId === state.userId) {
               if (state.roomMeta.seqDeadExchangedThisTurn) { await showModal({ title: 'Dead Card', desc: 'Already exchanged a dead card this turn.', confirmText: 'OK', cancelText: '' }); return; }
               if (await showModal({ title: `Exchange Dead Card (${piece.rank}${piece.suit})?`, desc: 'Discard and draw a replacement?', confirmText: 'Exchange', cancelText: 'Keep' })) {
@@ -2075,12 +2336,12 @@ window.__firebase_config = {
                 }
                 const syncedHands = { ...(state.roomMeta.seqHands || {}), [state.userId]: [...state.myHand] };
                 await dbUpdate(roomDoc(state.roomCode), { seqHands: syncedHands });
-                await logActivity(`${state.playerName} exchanged dead card ${label}`);
+                playDeadExchangeSound(); await logActivity(`${state.playerName} exchanged dead card ${label}`);
                 renderHand(); renderItems();
               }
               return;
             }
-            state.selectedHandIdx = state.selectedHandIdx === idx ? null : idx; state.movingChipId = null; renderHand(); renderItems(); return;
+            const nextIdx = state.selectedHandIdx === idx ? null : idx; if (nextIdx === null) playDeselectSound(); else playSelectSound(); state.selectedHandIdx = nextIdx; state.movingChipId = null; renderHand(); renderItems(); return;
           }
           state.myHand.splice(idx, 1); renderHand();
           await dbSet(itemDoc(state.roomCode, genId('card')), { type: 'card', rank: piece.rank, suit: piece.suit, color: piece.color, x: 1150, y: 740, z: ++state.topZ });
@@ -2592,6 +2853,7 @@ window.__firebase_config = {
       $('invite-history-list').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const next = loadInviteHistory(); next.splice(Number(b.dataset.del), 1); saveInviteHistory(next); renderInviteModal(); });
     }
     function openInviteModal() {
+      playInviteClickSound();
       if (state.roomCode && !isHost()) {
         showPresenceToast('Only the host can invite players.');
         return;
@@ -2932,6 +3194,7 @@ window.__firebase_config = {
       } else if (!isAuto) {
         if (!(await showModal({ title: 'End Turn?', desc: 'Pass your turn without playing a chip?', confirmText: 'End Turn', cancelText: 'Keep Playing' }))) return;
       }
+      playEndTurnSound();
       await advanceTurn();
     }
 
@@ -3236,12 +3499,12 @@ window.__firebase_config = {
     on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); });
     on('btn-seq-win-rematch', 'onclick', async () => { if (getQueuedViewersList().length) await rotateQueuedViewersIn(); await loadGamePreset('sequence'); });
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
-    on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; if (!state.chimeMuted) playTurnChime(); });
+    on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; playSoundToggleSound(state.chimeMuted); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
     on('btn-toggle-edit', 'onclick', () => { state.editMode = !state.editMode; updateGameModeUI(); });
     on('btn-toggle-sidebar', 'onclick', () => { state.sidebarOpen = !state.sidebarOpen; $('sidebar').classList.toggle('hidden', !state.sidebarOpen); });
     ['add', 'dice', 'farkle', 'board', 'scores'].forEach(k => on(`btn-toggle-${k}`, 'onclick', () => {
-      ['panel-add','panel-dice','panel-farkle','panel-board','panel-scores'].forEach(id => $(id).classList.toggle('hidden', id !== `panel-${k}` ? true : !$(id).classList.contains('hidden')));
+      if (k === 'scores') playTotalDrawerSound($('panel-scores').classList.contains('hidden')); ['panel-add','panel-dice','panel-farkle','panel-board','panel-scores'].forEach(id => $(id).classList.toggle('hidden', id !== `panel-${k}` ? true : !$(id).classList.contains('hidden')));
     }));
     document.querySelectorAll('[data-close-panel]').forEach(b => b.onclick = () => ['panel-add','panel-dice','panel-farkle','panel-board','panel-scores'].forEach(id => $(id).classList.add('hidden')));
     document.querySelectorAll('.surface-btn').forEach(b => b.onclick = () => dbUpdate(roomDoc(state.roomCode), { surface: b.dataset.surface }));
@@ -3257,8 +3520,9 @@ window.__firebase_config = {
 
     async function togglePause() {
       if (!isHost() || !state.roomCode) return; const m = state.roomMeta;
-      if (!m.paused) await dbUpdate(roomDoc(state.roomCode), { paused: true, pausedAt: Date.now() });
+      if (!m.paused) { playPauseSound(); await dbUpdate(roomDoc(state.roomCode), { paused: true, pausedAt: Date.now() }); }
       else {
+        playResumeSound();
         const d = Math.max(0, Date.now() - (m.pausedAt || Date.now())), patch = { paused: false, pausedAt: null };
         if (m.turnStartedAt) patch.turnStartedAt = m.turnStartedAt + d;
         if (m.seqPlayedAt) patch.seqPlayedAt = m.seqPlayedAt + d;
@@ -3266,8 +3530,9 @@ window.__firebase_config = {
       }
     }
     on('btn-pause-game', 'onclick', togglePause); on('btn-resume-overlay', 'onclick', togglePause);
-    on('btn-reset-table', 'onclick', async () => { if (isHost() && await showModal({ title: 'Restart Game Fresh?', desc: 'Clears the board and hands.', confirmText: 'Restart', confirmClass: 'bg-rose-600 hover:bg-rose-500' })) await loadGamePreset(getSequenceBoard() ? 'sequence' : state.roomMeta.activeGame); });
+    on('btn-reset-table', 'onclick', async () => { if (isHost() && await showModal({ title: 'Restart Game Fresh?', desc: 'Clears the board and hands.', confirmText: 'Restart', confirmClass: 'bg-rose-600 hover:bg-rose-500' })) { playResetSound(); await loadGamePreset(getSequenceBoard() ? 'sequence' : state.roomMeta.activeGame); } });
     on('btn-back-lobby', 'onclick', async () => {
+      playLobbySound();
       unsubs.forEach(u => u()); unsubs = [];
       if (state.roomCode) { try { await dbDelete(playerDoc(state.roomCode, state.userId)); } catch (e) {} }
       state.roomCode = ''; state.prevPlayersSnapshot = null; state.myHand = []; state.items = {}; state.players = {};
