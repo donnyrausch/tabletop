@@ -426,7 +426,20 @@
             <option value="11">11 AI Bots (12-seat table)</option>
           </select>
         </div>
-<div class="sm:col-span-2">
+<div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Max Seats (Cap)</label>
+          <select id="lobby-max-players" class="w-full px-3 py-2.5 rounded-xl bg-[#14171c] border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="2">2 Players</option>
+            <option value="3">3 Players</option>
+            <option value="4">4 Players</option>
+            <option value="6" selected>6 Players (Standard)</option>
+            <option value="8">8 Players</option>
+            <option value="9">9 Players</option>
+            <option value="10">10 Players</option>
+            <option value="12">12 Players (Max)</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">AI Bot Difficulty</label>
           <select id="lobby-bot-difficulty" class="w-full px-3 py-2.5 rounded-xl bg-[#14171c] border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="easy">Easy (Casual / Random)</option>
@@ -671,12 +684,20 @@
         <div id="panel-scores" class="hidden absolute top-3 left-3 z-30 w-72 bg-[#1a1f26]/95 backdrop-blur border border-slate-700 rounded-2xl shadow-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-300">🏆 Turns &amp; Scores</span>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-set-seat-cap" type="button" class="hidden px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-bold text-amber-200">Cap: 6</button>
               <button id="btn-add-bot" type="button" class="hidden px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-[10px] font-bold text-white">+ Bot</button>
               <button data-close-panel type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
             </div>
           </div>
           <div id="scores-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+          <div id="scores-queue-section" class="hidden pt-2 border-t border-slate-700/80 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
+              <span>Queued for Next Game</span>
+              <button id="btn-rotate-queue" type="button" class="hidden px-2 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold">Rotate In</button>
+            </div>
+            <div id="scores-queue-list" class="space-y-1 max-h-32 overflow-y-auto"></div>
+          </div>
         </div>
       </div>
 
@@ -894,7 +915,7 @@ window.__firebase_config = {
         paused: false, pausedAt: null, restartNonce: 0,
         turnPlayerId: null, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0,
         seqPlayedAt: null, autoEndAt: null, seqUseTeams: true, seqTeamsLocked: false,
-        seqSetsToWin: 2, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, seqTiebreakerMode: true, botSpeed: 'normal',
+        seqSetsToWin: 2, maxPlayers: 6, careerStats: {}, matchStatsRecordedNonce: 0, seqLastCard: '—', seqWinner: '', seqDraw: false, seqFullBoardDraws: 0, seqBoardFullActive: false, seqTiebreakerMode: true, botSpeed: 'normal',
         farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 }
       },
       players: {}, prevPlayersSnapshot: null, items: {}, logs: [], myHand: [],
@@ -1422,6 +1443,82 @@ window.__firebase_config = {
       if (vp) { vp.classList.remove('surface-felt', 'surface-grid', 'surface-checker'); vp.classList.add(`surface-${state.roomMeta.surface || 'felt'}`); }
     }
 
+    const isViewer = (p) => !!(p && p.role === 'viewer');
+    const getMaxPlayers = () => Math.max(2, Math.min(12, Number(state.roomMeta.maxPlayers) || 6));
+    function getActivePlayersList() {
+      return Object.values(state.players).filter(p => !isViewer(p)).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+    function getQueuedViewersList() {
+      return Object.values(state.players).filter(isViewer).sort((a, b) => (a.queuedAt || a.joinedAt || 0) - (b.queuedAt || b.joinedAt || 0));
+    }
+    function getPlayerCareerStats(p) {
+      const career = state.roomMeta.careerStats || {};
+      const entry = career[p.id] || career[p.name] || {};
+      const matches = Math.max(Number(p.seqMatches) || 0, Number(entry.matches) || 0);
+      const wins = Math.max(Number(p.seqWins) || 0, Number(entry.wins) || 0);
+      const pct = matches > 0 ? Math.round((wins / matches) * 100) : 0;
+      return { matches, wins, pct };
+    }
+    async function recordMatchStatsOnce(winnerColor, isDraw, summary = '') {
+      const code = state.roomCode;
+      const nonce = state.roomMeta.restartNonce || 1;
+      if (!code || (state.roomMeta.matchStatsRecordedNonce || 0) >= nonce) return;
+      const active = getActivePlayersList();
+      if (!active.length) return;
+      const nextCareer = { ...(state.roomMeta.careerStats || {}) };
+      const playerUpdates = [];
+      for (const p of active) {
+        const col = p.teamColor || p.color;
+        const won = !isDraw && winnerColor && col === winnerColor;
+        const prev = getPlayerCareerStats(p);
+        const nextMatches = prev.matches + 1;
+        const nextWins = prev.wins + (won ? 1 : 0);
+        nextCareer[p.id] = { name: p.name, matches: nextMatches, wins: nextWins };
+        playerUpdates.push(dbUpdate(playerDoc(code, p.id), { seqMatches: nextMatches, seqWins: nextWins }));
+      }
+      await Promise.all(playerUpdates);
+      await dbUpdate(roomDoc(code), { careerStats: nextCareer, matchStatsRecordedNonce: nonce });
+    }
+    async function rotateQueuedViewersIn() {
+      if (!isHost() || !state.roomCode) return;
+      const cap = getMaxPlayers();
+      const queued = getQueuedViewersList();
+      if (!queued.length) { showPresenceToast('No queued viewers waiting.'); return; }
+      let active = getActivePlayersList();
+      const openSlots = Math.max(0, cap - active.length);
+      const toPromote = queued.slice(0, openSlots > 0 ? openSlots : Math.min(queued.length, cap));
+      if (openSlots === 0 && active.length >= cap) {
+        // Bench oldest active players to make room for queued viewers
+        const benchCount = Math.min(queued.length, active.length);
+        const toBench = active.slice(0, benchCount);
+        await Promise.all(toBench.map(p => dbUpdate(playerDoc(state.roomCode, p.id), { role: 'viewer', queuedAt: Date.now(), seqDealt: false })));
+      }
+      const nextPool = { ...state.players };
+      await Promise.all(toPromote.map((v, i) => {
+        const col = pickBalancedTeamColor(nextPool, Object.keys(nextPool).length < 3);
+        nextPool[v.id] = { ...v, role: 'player', teamColor: col, color: col, seqDealt: false };
+        return dbUpdate(playerDoc(state.roomCode, v.id), { role: 'player', queuedAt: null, teamColor: col, color: col, seqDealt: false });
+      }));
+      await logActivity(`🔄 Rotated ${toPromote.length} queued ${toPromote.length === 1 ? 'viewer' : 'viewers'} into active seats.`);
+    }
+    async function openSeatCapModal() {
+      if (!isHost() || !state.roomCode) return;
+      const choice = await showModal({
+        title: 'Max Seats (Player Cap)',
+        desc: 'Extra players who join past this limit enter as Viewers queued for the next game.',
+        choices: [
+          { label: '2 Seats', value: 2 },
+          { label: '4 Seats', value: 4 },
+          { label: '6 Seats', value: 6 },
+          { label: '8 Seats', value: 8 },
+          { label: '10 Seats', value: 10 },
+          { label: '12 Seats', value: 12 }
+        ]
+      });
+      if (!choice) return;
+      await dbUpdate(roomDoc(state.roomCode), { maxPlayers: Number(choice) || 6 });
+      await logActivity(`🪑 Host set max seats to ${choice}.`);
+    }
     function getHostId() {
       if (state.roomMeta.hostId && state.players[state.roomMeta.hostId]) return state.roomMeta.hostId;
       const list = Object.values(state.players).filter(p => !p.isBot).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
@@ -1566,7 +1663,7 @@ window.__firebase_config = {
         const winners = Object.values(state.players).filter(p => (p.teamColor || p.color) === winnerColor);
         const winnerName = winners.length ? winners.map(p => p.name).join(' & ') : `${teamNameForHex(winnerColor)} Team`;
         patch.seqWinner = winnerName;
-        await Promise.all(winners.map(p => dbUpdate(playerDoc(code, p.id), { seqWins: (p.seqWins || 0) + 1 })));
+        await recordMatchStatsOnce(winnerColor, false, `${goal} sets`);
         await logActivity(`🏆 SEQUENCE! ${winnerName} completed ${goal} ${goal === 1 ? 'set' : 'sets'} and won the match!`);
       }
       const fullNow = isSequenceBoardFull();
@@ -1577,6 +1674,7 @@ window.__firebase_config = {
             patch.seqDraw = true;
             patch.seqWinner = 'DRAW';
             patch.seqTiebreakerSummary = tb.summary;
+            await recordMatchStatsOnce('', true, tb.summary);
             await logActivity(`🤝 Board full — Tiebreaker ended in a DRAW (${tb.summary}).`);
           } else {
             patch.seqWinner = tb.winnerName;
@@ -1607,7 +1705,7 @@ window.__firebase_config = {
 
     async function handleSequenceCellClick(r, c) {
       const board = getSequenceBoard();
-      if (!board || state.roomMeta.seqWinner || state.roomMeta.paused || state.roomMeta.turnPlayerId !== state.userId) return;
+      if (isViewer(state.players[state.userId]) || !board || state.roomMeta.seqWinner || state.roomMeta.paused || state.roomMeta.turnPlayerId !== state.userId) return;
       const val = SEQUENCE_LAYOUT[r][c];
       const stagedPlace = (state.pendingSeqPlay && state.pendingSeqPlay.action === 'place') ? state.pendingSeqPlay : null;
       const occupied = !!getChipAt(r, c) || (stagedPlace && stagedPlace.chipData && stagedPlace.chipData.seqR === r && stagedPlace.chipData.seqC === c);
@@ -1940,7 +2038,7 @@ window.__firebase_config = {
       if (endTurnBar) endTurnBar.classList.toggle('hidden', !(board && isMyTurn && !state.roomMeta.seqWinner));
       if (!state.myHand.length) {
         box.className = 'h-10 px-3 py-1.5 flex items-center gap-2 overflow-x-auto';
-        box.innerHTML = `<div class="text-xs text-slate-400 italic">${board ? 'Click Deal Hand above to get your starting Sequence cards.' : 'Your hand is empty.'}</div>`; return;
+        const meViewer = isViewer(state.players[state.userId]); box.innerHTML = `<div class="text-xs text-slate-400 italic">${meViewer ? 'Viewing match — you are queued for the next game.' : (board ? 'Click Deal Hand above to get your starting Sequence cards.' : 'Your hand is empty.')}</div>`; return;
       }
       box.className = 'h-24 px-3 py-2 flex items-center gap-2 overflow-x-auto'; box.innerHTML = '';
       state.myHand.forEach((piece, idx) => {
@@ -2015,7 +2113,7 @@ window.__firebase_config = {
                 ${p.isBot ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/70 text-[9px] font-bold text-sky-200">BOT · ${diffLabel(p.difficulty || 'medium')}</span>` : ''}
                 ${p.id === hostId ? '<span class="px-1.5 py-0.5 rounded bg-amber-900/60 text-[9px] font-bold text-amber-300">HOST</span>' : ''}
               </div>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-amber-300">${p.score ? `${p.score} pts` : `W:${p.seqWins || 0}`}</span>
+              ${(() => { const st = getPlayerCareerStats(p); return `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-amber-300 whitespace-nowrap">${p.score ? `${p.score} pts` : `${st.wins}W/${st.matches}M · ${st.pct}%`}</span>`; })()}
             </div>
           `).join('');
           return `
@@ -2031,7 +2129,28 @@ window.__firebase_config = {
             </div>
           `;
         }).join('');
-      $('scores-list').innerHTML = teamSections;
+            $('scores-list').innerHTML = teamSections;
+      const capBtn = $('btn-set-seat-cap');
+      if (capBtn) {
+        capBtn.textContent = `Cap: ${getMaxPlayers()}`;
+        capBtn.classList.toggle('hidden', !isHost());
+        capBtn.onclick = openSeatCapModal;
+      }
+      const queued = getQueuedViewersList();
+      const qSec = $('scores-queue-section');
+      const qList = $('scores-queue-list');
+      const rotBtn = $('btn-rotate-queue');
+      if (qSec && qList) {
+        qSec.classList.toggle('hidden', queued.length === 0 && !isHost());
+        if (rotBtn) {
+          rotBtn.classList.toggle('hidden', !isHost() || queued.length === 0);
+          rotBtn.onclick = rotateQueuedViewersIn;
+        }
+        qList.innerHTML = queued.length ? queued.map((q, idx) => {
+          const st = getPlayerCareerStats(q);
+          return `<div class="px-2 py-1.5 rounded-lg bg-[#111419] border border-sky-900/70 flex items-center justify-between text-[11px]"><span class="text-sky-200 font-semibold truncate">#${idx + 1} ${q.name}${q.id === state.userId ? ' (You)' : ''}</span><span class="font-mono text-[10px] text-slate-400">${st.wins}W/${st.matches}M (${st.pct}%)</span></div>`;
+        }).join('') : `<div class="text-[11px] text-slate-500 italic">Seats: ${getActivePlayersList().length}/${getMaxPlayers()} active.</div>`;
+      }
     }
 
     function renderSequenceHud() {
@@ -2543,7 +2662,7 @@ window.__firebase_config = {
       return !!(roomData.seqTeamsLocked || anyDealt || anyPlayed || turnStarted);
     }
 
-    async function joinRoom(code, isCreate = false, preset = 'sandbox', botCount = 0, botDifficulty = 'medium') {
+    async function joinRoom(code, isCreate = false, preset = 'sandbox', botCount = 0, botDifficulty = 'medium', maxPlayers = 6) {
       try {
         await ensureAuth(); unsubs.forEach(u => u()); unsubs = [];
         if (!useLocalFallback) {
@@ -2556,15 +2675,10 @@ window.__firebase_config = {
               const pSnap = await getDocs(playersCol(code));
               pSnap.forEach(d => { pMap[d.id] = d.data(); });
             } catch (e) {}
-            if (isGameInProgress(rData, pMap)) {
-              const st = $('lobby-status');
-              st.textContent = `A game is already in progress in room "${code}". Wait for the current match to finish or create a new room.`;
-              st.classList.remove('hidden');
-              return;
-            }
+            // Allow joining as queued viewer even when a game is in progress
           }
           if (isCreate || !snap.exists()) {
-            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, seqTiebreakerMode: true, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
+            await dbSet(roomDoc(code), { surface: 'felt', boardUrl: '', activeGame: preset, hostId: state.userId, paused: false, pausedAt: null, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqTeamsLocked: false, seqSetsToWin: 2, maxPlayers: Math.max(2, Math.min(12, Number(maxPlayers) || 6)), careerStats: {}, matchStatsRecordedNonce: 0, seqTiebreakerMode: true, seqLastCard: '—', seqWinner: '', farkle: { dice: [1,2,3,4,5,6], held: [false,false,false,false,false,false], turnPts: 0 } });
           }
         } else {
           localStore.room = { surface: 'felt', activeGame: preset, hostId: state.userId, paused: false, restartNonce: 1, turnPlayerId: state.userId, turnNumber: 1, turnTimerSec: 0, turnStartedAt: 0, seqUseTeams: true, seqSetsToWin: 2, seqLastCard: '—', seqWinner: '' };
@@ -2583,7 +2697,12 @@ window.__firebase_config = {
         const totalSeats = Object.keys(existingMap).length + (isCreate ? botCount : 0) + 1;
         const assignedColor = pickBalancedTeamColor(existingMap, totalSeats <= 3);
         state.playerColor = assignedColor;
-        await dbSet(playerDoc(code, state.userId), { id: state.userId, name: state.playerName, color: assignedColor, teamColor: assignedColor, seqWins: 0, score: 0, discardPile: [], seqDealt: false, joinedAt: Date.now() });
+                const activeCountNow = Object.values(existingMap).filter(p => !isViewer(p)).length;
+        const capNow = Math.max(2, Math.min(12, Number(state.roomMeta.maxPlayers) || 6));
+        const shouldQueueViewer = !isCreate && (activeCountNow >= capNow || isGameInProgress(state.roomMeta, existingMap));
+        const joinRole = shouldQueueViewer ? 'viewer' : 'player';
+        await dbSet(playerDoc(code, state.userId), { id: state.userId, name: state.playerName, role: joinRole, queuedAt: shouldQueueViewer ? Date.now() : null, color: assignedColor, teamColor: assignedColor, seqWins: 0, seqMatches: 0, score: 0, discardPile: [], seqDealt: false, joinedAt: Date.now() });
+        if (shouldQueueViewer) showPresenceToast(`Joined as Viewer (queued for next game, ${capNow}-seat cap).`);
         const baseList = Object.keys(existingMap).length ? Object.values(existingMap) : Object.values(state.players);
         const allAfterJoin = baseList.some(p => p.id === state.userId)
           ? baseList
@@ -2709,7 +2828,7 @@ window.__firebase_config = {
     }
 
     function getColorInterleavedTurnOrder(playersMap) {
-      const sorted = Object.values(playersMap || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const sorted = Object.values(playersMap || {}).filter(p => p.role !== 'viewer').sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
       if (sorted.length <= 1) return sorted;
 
       // Group players by their team/color while preserving join order inside each color bucket
@@ -2819,7 +2938,7 @@ window.__firebase_config = {
     on('btn-create-room', 'onclick', () => {
       state.playerName = ($('lobby-name').value.trim() || 'Player').slice(0, 20);
       const code = state.pendingInviteCode || generateRoomCode(); state.pendingInviteCode = '';
-      joinRoom(code, true, $('lobby-preset').value || 'sandbox', Number($('lobby-bots').value || 0), $('lobby-bot-difficulty')?.value || 'medium');
+      joinRoom(code, true, $('lobby-preset').value || 'sandbox', Number($('lobby-bots').value || 0), $('lobby-bot-difficulty')?.value || 'medium', Number($('lobby-max-players')?.value || 6));
     });
     on('btn-join-room', 'onclick', () => {
       state.playerName = ($('lobby-name').value.trim() || 'Player').slice(0, 20);
@@ -3115,7 +3234,7 @@ window.__firebase_config = {
     on('btn-seq-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-hand-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); });
-    on('btn-seq-win-rematch', 'onclick', () => loadGamePreset('sequence'));
+    on('btn-seq-win-rematch', 'onclick', async () => { if (getQueuedViewersList().length) await rotateQueuedViewersIn(); await loadGamePreset('sequence'); });
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
     on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; if (!state.chimeMuted) playTurnChime(); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
