@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="theme-color" content="#0f2920" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>Tabletop — Virtual Board & Card Game Table</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -503,7 +504,7 @@
 
   <!-- MAIN APP SHELL -->
   <div id="app-shell" class="hidden flex-col h-[100dvh] w-screen overflow-hidden">
-    <header class="h-14 shrink-0 bg-[#1a1f26] border-b border-slate-700/80 px-3 flex items-center justify-between gap-2 z-30">
+    <header class="h-14 shrink-0 bg-gradient-to-r from-[#0e2a20] via-[#132f25] to-[#0f242c] border-b-2 border-emerald-500/60 shadow-md px-3 flex items-center justify-between gap-2 z-30">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-sm">♠</div>
@@ -512,6 +513,7 @@
         <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-xs font-mono tracking-wider text-emerald-400 transition">
           <span id="header-room-code">------</span>
         </button>
+        <button id="btn-rename-player" type="button" title="Rename yourself" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-[11px] font-semibold text-amber-200 transition shrink-0">✏️ Name</button>
         <div id="header-players" class="hidden md:flex items-center -space-x-1.5 pl-1"></div>
       </div>
 
@@ -611,6 +613,7 @@
           <button id="m-table-center-btn" type="button" class="hidden lg:hidden px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-[11px] shadow-lg transition whitespace-nowrap">⌖ Center</button>
           <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
         </div>
+        <button id="btn-seq-board-rematch" type="button" class="hidden fixed bottom-24 right-4 z-40 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-2xl border-2 border-emerald-200 transition">↻ Play Again</button>
         <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-3 z-30 flex flex-row items-center gap-2 max-w-[calc(100vw-150px)]">
           <button id="m-btn-assign-teams" type="button" class="hidden lg:hidden px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs shadow-lg transition whitespace-nowrap">Assign Teams</button>
           <button id="btn-seq-bot-speed" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">🤖 Speed: Normal</button>
@@ -920,6 +923,7 @@ window.__firebase_config = {
       },
       players: {}, prevPlayersSnapshot: null, items: {}, logs: [], myHand: [],
       lastRestartNonce: 0, selectedId: null, selectedHandIdx: null,
+      previewSeqPlay: null, previewMovingChipId: null,
       pendingSeqPlay: null, movingChipId: null, avoidDeadDraws: true, chipDisplayMode: 'cell', localChipBorderPx: 6, localChipStyle: 'bold',
       chimeMuted: false, lastChimeTurnKey: '', lastTurnBannerKey: '',
       lastUrgentBeepKey: '', lastAnnouncedWinner: '', lastTotalSeqs: 0, seqWinDismissed: false, lastJackAlertId: '', lastSeqDealNonce: 0,
@@ -1465,6 +1469,42 @@ window.__firebase_config = {
       } catch (e) {}
     }
 
+    const PRIORITY_KEY = 'tabletop_priority_rejoin_v1';
+    function getPriorityMap(code) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PRIORITY_KEY) || '{}');
+        return (all && all[code]) ? all[code] : {};
+      } catch (e) { return {}; }
+    }
+    function recordPriorityRejoin(code, playerObj) {
+      if (!code || !playerObj) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(PRIORITY_KEY) || '{}');
+        if (!all[code]) all[code] = {};
+        all[code][playerObj.id] = {
+          id: playerObj.id,
+          name: playerObj.name,
+          teamColor: playerObj.teamColor || playerObj.color,
+          color: playerObj.color || playerObj.teamColor,
+          seqWins: playerObj.seqWins || 0,
+          seqMatches: playerObj.seqMatches || 0,
+          joinedAt: playerObj.joinedAt || Date.now(),
+          priorityUntil: Date.now() + 2 * 60 * 1000
+        };
+        localStorage.setItem(PRIORITY_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+    function hasPriorityRejoin(code, userId, name) {
+      const m = getPriorityMap(code);
+      const now = Date.now();
+      if (m[userId] && (m[userId].priorityUntil || 0) > now) return m[userId];
+      const norm = (name || '').trim().toLowerCase();
+      if (norm) {
+        const match = Object.values(m).find(v => (v.priorityUntil || 0) > now && (v.name || '').trim().toLowerCase() === norm);
+        if (match) return match;
+      }
+      return null;
+    }
     const genId = (p = 'id') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     const cardKeyOf = (c) => (c && c.rank && c.suit) ? `${c.rank}${c.suit}` : '';
     function generateRoomCode() {
@@ -1924,6 +1964,9 @@ window.__firebase_config = {
         const winners = Object.values(state.players).filter(p => (p.teamColor || p.color) === winnerColor);
         const winnerName = winners.length ? winners.map(p => p.name).join(' & ') : `${teamNameForHex(winnerColor)} Team`;
         patch.seqWinner = winnerName;
+        if (state.roomMeta.seqLastCard && state.roomMeta.seqLastCard !== '—') {
+          patch.seqLastCard = state.roomMeta.seqLastCard;
+        }
         await recordMatchStatsOnce(winnerColor, false, `${goal} sets`);
         await logActivity(`🏆 SEQUENCE! ${winnerName} completed ${goal} ${goal === 1 ? 'set' : 'sets'} and won the match!`);
       }
@@ -1966,7 +2009,21 @@ window.__firebase_config = {
 
     async function handleSequenceCellClick(r, c) {
       const board = getSequenceBoard();
-      if (isViewer(state.players[state.userId]) || !board || state.roomMeta.seqWinner || state.roomMeta.paused || state.roomMeta.turnPlayerId !== state.userId) return;
+      if (isViewer(state.players[state.userId]) || !board || state.roomMeta.seqWinner || state.roomMeta.paused) return;
+      if (state.roomMeta.turnPlayerId !== state.userId) {
+        const valP = SEQUENCE_LAYOUT[r][c];
+        const pStaged = (state.previewSeqPlay && state.previewSeqPlay.action === 'place') ? state.previewSeqPlay : null;
+        const pOcc = !!getChipAt(r, c) || (pStaged && pStaged.chipData && pStaged.chipData.seqR === r && pStaged.chipData.seqC === c);
+        if (valP === 'FREE' || pOcc || state.selectedHandIdx === null) return;
+        const cardP = state.myHand[state.selectedHandIdx];
+        if (!cardP || cardP.kind !== 'card' || isOneEyedJack(cardP) || (!isTwoEyedJack(cardP) && `${cardP.rank}${cardP.suit}` !== valP)) return;
+        const posP = getSeqCellChipCoords(board, r, c);
+        playClaimSquareSound();
+        state.previewSeqPlay = { action: 'place', chipId: 'preview_chip', chipData: { type: 'chip', color: getMyTeamColor(), label: '', x: posP.x, y: posP.y, rot: 0, z: 25, locked: true, seqR: r, seqC: c, seqWin: false }, card: cardP, cardKey: cardKeyOf(cardP), playedLabel: cardKeyOf(cardP) };
+        state.selectedHandIdx = null;
+        renderHand(); renderItems();
+        return;
+      }
       const val = SEQUENCE_LAYOUT[r][c];
       const stagedPlace = (state.pendingSeqPlay && state.pendingSeqPlay.action === 'place') ? state.pendingSeqPlay : null;
       const occupied = !!getChipAt(r, c) || (stagedPlace && stagedPlace.chipData && stagedPlace.chipData.seqR === r && stagedPlace.chipData.seqC === c);
@@ -2577,7 +2634,20 @@ window.__firebase_config = {
 
     function renderSequenceWinBanner() {
       const modal = $('seq-win-banner'), winner = state.roomMeta.seqWinner, isDraw = !!state.roomMeta.seqDraw, board = getSequenceBoard();
-      if ((!winner && !isDraw) || !board || state.seqWinDismissed || !state.roomCode) { modal.classList.add('hidden'); return; }
+      const dockRematch = $('btn-seq-board-rematch');
+      if ((!winner && !isDraw) || !board || !state.roomCode) { modal.classList.add('hidden'); if (dockRematch) dockRematch.classList.add('hidden'); return; }
+      if (state.seqWinDismissed) {
+        modal.classList.add('hidden');
+        if (dockRematch) {
+          dockRematch.classList.toggle('hidden', !isHost());
+          dockRematch.onclick = async () => {
+            dockRematch.classList.add('hidden');
+            if (getQueuedViewersList().length) await rotateQueuedViewersIn();
+            await loadGamePreset('sequence');
+          };
+        }
+        return;
+      }
       if (isDraw) {
         $('seq-win-title').textContent = '🤝 Game Over — Draw!';
         $('seq-win-desc').textContent = state.roomMeta.seqTiebreakerSummary ? `Tiebreaker tied (${state.roomMeta.seqTiebreakerSummary}).` : 'No winner — the board is full.';
@@ -2590,6 +2660,7 @@ window.__firebase_config = {
       }
       $('btn-seq-win-rematch').classList.toggle('hidden', !isHost());
       modal.classList.remove('hidden');
+      if (dockRematch) dockRematch.classList.add('hidden');
     }
 
     function renderTurnBanner() {
@@ -2970,7 +3041,12 @@ window.__firebase_config = {
         const capNow = Math.max(2, Math.min(12, Number(state.roomMeta.maxPlayers) || 6));
         const shouldQueueViewer = !isCreate && (activeCountNow >= capNow || isGameInProgress(state.roomMeta, existingMap));
         const joinRole = shouldQueueViewer ? 'viewer' : 'player';
-        await dbSet(playerDoc(code, state.userId), { id: state.userId, name: state.playerName, role: joinRole, queuedAt: shouldQueueViewer ? Date.now() : null, color: assignedColor, teamColor: assignedColor, seqWins: 0, seqMatches: 0, score: 0, discardPile: [], seqDealt: false, joinedAt: Date.now() });
+        const prio = !isCreate ? hasPriorityRejoin(code, state.userId, state.playerName) : null;
+        const effectiveRole = prio ? 'player' : joinRole;
+        const effectiveColor = prio?.teamColor || assignedColor;
+        const playerRecord = { id: state.userId, name: state.playerName, role: effectiveRole, queuedAt: effectiveRole === 'viewer' ? Date.now() : null, color: effectiveColor, teamColor: effectiveColor, seqWins: prio?.seqWins || 0, seqMatches: prio?.seqMatches || 0, score: 0, discardPile: [], seqDealt: false, joinedAt: prio?.joinedAt || Date.now() };
+        await dbSet(playerDoc(code, state.userId), playerRecord);
+        recordPriorityRejoin(code, playerRecord);
         if (shouldQueueViewer) showPresenceToast(`Joined as Viewer (queued for next game, ${capNow}-seat cap).`);
         const baseList = Object.keys(existingMap).length ? Object.values(existingMap) : Object.values(state.players);
         const allAfterJoin = baseList.some(p => p.id === state.userId)
@@ -3139,6 +3215,7 @@ window.__firebase_config = {
       if (!list.length) return;
       const curIdx = list.findIndex(p => p.id === state.roomMeta.turnPlayerId);
       const next = list[(curIdx + 1) % list.length];
+      state.previewSeqPlay = null; state.previewMovingChipId = null;
       await dbUpdate(roomDoc(state.roomCode), { turnPlayerId: next.id, turnNumber: (state.roomMeta.turnNumber || 1) + 1, turnStartedAt: next.seqDealt ? Date.now() : 0, seqPlayedThisTurn: false, seqPlayedAt: null, autoEndAt: null, seqDeadExchangedThisTurn: false });
     }
 
@@ -3161,6 +3238,8 @@ window.__firebase_config = {
           await dbSet(itemDoc(state.roomCode, chipId || genId('chip')), chipData);
           roomPatch.seqLastCard = `${playedLabel} (${state.playerName})`;
           roomPatch.seqLastCardColor = chipData.color || getMyTeamColor();
+          state.roomMeta.seqLastCard = roomPatch.seqLastCard;
+          state.roomMeta.seqLastCardColor = roomPatch.seqLastCardColor;
           if (isTwoEyedJack(card)) {
             roomPatch.seqJackAlert = { id: genId('jalert'), kind: 'wild', actorName: state.playerName, color: chipData.color || getMyTeamColor(), cardLabel: playedLabel };
             showJackAlert('wild', state.playerName, chipData.color || getMyTeamColor(), playedLabel);
@@ -3198,7 +3277,7 @@ window.__firebase_config = {
         }
         await evaluateSequenceWins();
         renderHand();
-      } else if (!isAuto) {
+      } else if (!isAuto && !state.roomMeta.seqPlayedThisTurn) {
         if (!(await showModal({ title: 'End Turn?', desc: 'Pass your turn without playing a chip?', confirmText: 'End Turn', cancelText: 'Keep Playing' }))) return;
       }
       playEndTurnSound();
@@ -3446,8 +3525,7 @@ window.__firebase_config = {
         turnPlayerId: starter ? starter.id : state.roomMeta.turnPlayerId,
         turnNumber: (state.roomMeta.turnNumber || 1) + 1
       };
-      const activePlayer = state.players[state.roomMeta.turnPlayerId];
-      if (activePlayer && !activePlayer.isBot) roomPatch.turnStartedAt = Date.now();
+      roomPatch.turnStartedAt = (starter && !starter.isBot) ? Date.now() : 0;
       await dbUpdate(roomDoc(state.roomCode), roomPatch);
       await logActivity(`🃏 ${state.playerName} shuffled and dealt ${n} cards to all ${playersList.length} players.`);
       renderHand();
@@ -3503,9 +3581,28 @@ window.__firebase_config = {
     on('btn-seq-deal', 'onclick', dealSequenceHands);
     on('btn-seq-end-turn', 'onclick', () => completeSequenceEndTurn(false));
     on('btn-hand-end-turn', 'onclick', () => completeSequenceEndTurn(false));
-    on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); });
+    on('btn-seq-win-dismiss', 'onclick', () => { state.seqWinDismissed = true; renderSequenceWinBanner(); centerTable(); });
     on('btn-seq-win-rematch', 'onclick', async () => { if (getQueuedViewersList().length) await rotateQueuedViewersIn(); await loadGamePreset('sequence'); });
     on('btn-copy-code', 'onclick', () => copyTextFallback(state.roomCode));
+    on('btn-rename-player', 'onclick', async () => {
+      if (!state.roomCode) return;
+      const current = state.players[state.userId]?.name || state.playerName || '';
+      const nextNameRaw = await showModal({ title: 'Rename Player', desc: 'Enter a new display name for this match.', inputVal: current, confirmText: 'Save Name' });
+      if (!nextNameRaw) return;
+      const nextName = String(nextNameRaw).trim().slice(0, 20);
+      if (!nextName) return;
+      const taken = Object.values(state.players).some(p => p.id !== state.userId && (p.name || '').trim().toLowerCase() === nextName.toLowerCase());
+      if (taken) {
+        await showModal({ title: 'Name Taken', desc: `"${nextName}" is already in use by another player.`, confirmText: 'OK', cancelText: '' });
+        return;
+      }
+      const oldName = state.playerName;
+      state.playerName = nextName;
+      await dbUpdate(playerDoc(state.roomCode, state.userId), { name: nextName });
+      recordPriorityRejoin(state.roomCode, { ...(state.players[state.userId] || {}), id: state.userId, name: nextName });
+      await logActivity(`✏️ ${oldName} renamed to ${nextName}.`);
+    });
+
     on('btn-toggle-chime', 'onclick', () => { state.chimeMuted = !state.chimeMuted; $('btn-toggle-chime').textContent = state.chimeMuted ? '🔕' : '🔔'; playSoundToggleSound(state.chimeMuted); });
     on('btn-toggle-dead-draw', 'onclick', () => { state.avoidDeadDraws = !state.avoidDeadDraws; $('btn-toggle-dead-draw').textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; });
     on('btn-toggle-edit', 'onclick', () => { state.editMode = !state.editMode; updateGameModeUI(); });
