@@ -195,9 +195,45 @@
       background: rgba(10, 12, 16, 0.76);
       backdrop-filter: blur(5px);
     }
+    @media (max-width: 1023px) {
+      #app-shell {
+        min-height: 100dvh;
+        height: 100dvh;
+      }
+      #sequence-hud {
+        padding: 6px 10px;
+      }
+      #mobile-seq-bar {
+        display: flex !important;
+      }
+      #turn-banner {
+        display: none !important;
+      }
+      #zoom-controls-bar {
+        display: none !important;
+      }
+      #seq-right-dock {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        justify-content: center;
+        max-width: none !important;
+      }
+      #hand-cards {
+        height: auto !important;
+        min-height: 76px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+    }
+    @media (min-width: 1024px) {
+      #mobile-seq-bar {
+        display: none !important;
+      }
+    }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh] sm:h-[100dvh] w-screen overflow-x-hidden sm:overflow-hidden bg-[#14171c] text-slate-100">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-[#14171c] text-slate-100">
 
   <!-- LOBBY SCREEN -->
   <div id="lobby-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-gradient-to-br from-[#13171d] via-[#1a2228] to-[#11241c]">
@@ -314,20 +350,20 @@
   </div>
 
   <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden flex-col min-h-[100dvh] sm:h-[100dvh] w-screen overflow-x-hidden sm:overflow-hidden">
-    <header class="h-12 sm:h-14 shrink-0 bg-[#1a1f26] border-b border-slate-700/80 px-2 sm:px-3 flex items-center justify-between gap-1.5 z-30">
+  <div id="app-shell" class="hidden flex-col h-[100dvh] w-screen overflow-hidden">
+    <header class="h-14 shrink-0 bg-[#1a1f26] border-b border-slate-700/80 px-3 flex items-center justify-between gap-2 z-30">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-sm">♠</div>
           <span class="font-bold text-sm hidden sm:inline text-white">Tabletop</span>
         </div>
-        <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-mono tracking-wider text-emerald-400 transition shrink-0">
+        <button id="btn-copy-code" type="button" title="Copy room code" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111419] hover:bg-slate-800 border border-slate-700 text-xs font-mono tracking-wider text-emerald-400 transition">
           <span id="header-room-code">------</span>
         </button>
         <div id="header-players" class="hidden md:flex items-center -space-x-1.5 pl-1"></div>
       </div>
 
-      <div class="flex items-center gap-1 flex-wrap min-w-0">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button id="btn-toggle-add" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">＋ Add</button>
         <button id="btn-toggle-dice" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700/80 transition shrink-0">🎲 Dice</button>
         <button id="btn-toggle-farkle" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-xs font-semibold border border-amber-600/50 text-amber-200 transition shrink-0">🎯 Farkle</button>
@@ -350,14 +386,17 @@
       </div>
     </header>
 
-    <!-- PORTRAIT MOBILE QUICK BAR (NO HORIZONTAL SCROLL) -->
-    <div id="mobile-seq-bar" class="hidden sm:hidden shrink-0 bg-[#121720] border-b border-slate-700/80 px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5 z-20">
-      <span id="m-turn-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/80 text-emerald-300 font-extrabold text-[11px]">Your Turn</span>
-      <button id="m-btn-assign" type="button" class="hidden px-2 py-1 rounded-lg bg-sky-700 text-white font-bold text-[10px]">Assign Teams</button>
-      <button id="m-btn-tiebreaker" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px]">Tiebreaker: OFF</button>
-      <button id="m-btn-deal" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-black text-[10px]">Deal Hand</button>
-      <button id="m-btn-timer" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px]">⏱ Timer</button>
-      <button id="m-btn-speed" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px]">🤖 Speed</button>
+    <!-- PHONE / IPAD QUICK BAR (NON-OVERLAPPING TURN + CONTROLS) -->
+    <div id="mobile-seq-bar" class="hidden lg:hidden shrink-0 bg-[#111722] border-b border-slate-700/80 px-2.5 py-1.5 flex items-center justify-between gap-1.5 flex-wrap z-20">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="m-turn-pill" class="px-2.5 py-1 rounded-lg bg-emerald-950/95 border border-emerald-400/80 text-emerald-300 font-extrabold text-[11px] whitespace-nowrap">Your Turn</span>
+        <span id="m-turn-timer" class="hidden px-2 py-0.5 rounded-md bg-slate-900 border border-amber-500/60 font-mono font-bold text-[10px] text-amber-300 whitespace-nowrap"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="m-btn-timer" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] whitespace-nowrap">⏱ Timer</button>
+        <button id="m-btn-speed" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-[10px] whitespace-nowrap">🤖 Speed</button>
+        <button id="m-btn-center" type="button" class="px-2 py-1 rounded-lg bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] whitespace-nowrap">⌖ Center</button>
+      </div>
     </div>
 
     <!-- SEQUENCE HUD BAR -->
@@ -381,18 +420,10 @@
           <img id="custom-board-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none" />
           <div id="items-layer" class="absolute inset-0"></div>
         </div>
-        <div id="mobile-empty-hint" class="hidden sm:hidden pointer-events-none absolute inset-0 flex items-center justify-center p-6 z-10">
-          <div class="pointer-events-auto max-w-xs w-full rounded-2xl bg-[#111827]/90 border border-emerald-500/50 p-5 text-center space-y-3 shadow-2xl">
-            <div class="text-2xl">🃏</div>
-            <div class="text-sm font-bold text-white">Sandbox Table Ready</div>
-            <p class="text-xs text-slate-300">Tap <strong>⌖ Center</strong> to reset zoom, or switch to Sequence from the Lobby for the 10×10 board.</p>
-            <button id="btn-mobile-to-lobby" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Choose Game Preset</button>
-          </div>
-        </div>
 <div id="presence-toast" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#111827]/95 border border-emerald-400/60 shadow-2xl text-xs font-semibold text-emerald-200 whitespace-nowrap"></div>
         <div id="jack-alert-popup" class="hidden pointer-events-none fixed inset-0 z-[65] flex items-center justify-center p-4"></div>
 
-        <div id="turn-banner" class="hidden pointer-events-none absolute bottom-12 left-2 sm:top-[63%] sm:bottom-auto sm:left-6 z-30 px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-xl bg-[#0e1f19]/95 backdrop-blur-md border-2 border-emerald-400/85 shadow-xl text-left w-28 sm:w-40">
+        <div id="turn-banner" class="hidden pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#0e1f19]/92 backdrop-blur-md border-2 border-emerald-400/85 shadow-xl text-left w-32 sm:w-40">
           <div id="turn-banner-main" class="text-xs sm:text-base font-extrabold tracking-tight text-emerald-300 leading-tight"></div>
           <div id="turn-banner-sub" class="hidden text-xs text-slate-400 mt-0.5 font-medium"></div>
           <div id="turn-banner-timer" class="hidden mt-1.5 pt-1 border-t border-white/15 font-mono font-bold text-xs text-amber-300"></div>
@@ -423,12 +454,11 @@
         <div id="seq-left-assign-dock" class="hidden absolute top-2.5 left-2.5 z-20 w-24 sm:w-28">
           <button id="btn-seq-assign-teams" type="button" class="hidden w-full px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px] sm:text-[11px] shadow-lg transition text-center leading-tight">Assign Teams</button>
         </div>
-        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2 sm:bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-16px)]">
-          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[10px] sm:text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
-          <button id="btn-toggle-dead-draw" type="button" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[10px] sm:text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
-          <button id="btn-mobile-dock-center" type="button" class="sm:hidden px-2 py-1 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-emerald-500/70 text-emerald-300 font-bold text-[10px] shadow-xl transition whitespace-nowrap">⌖ Center</button>
+        <div id="seq-right-dock" class="hidden absolute right-2 sm:right-3 bottom-2.5 z-20 flex flex-row items-center gap-1.5 max-w-[calc(100vw-150px)]">
+          <button id="btn-seq-tiebreaker" type="button" title="Host-only: toggle Most Squares tiebreaker before dealing" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Tiebreaker: OFF</button>
+          <button id="btn-toggle-dead-draw" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/70 text-emerald-200 font-bold text-[11px] shadow-xl transition whitespace-nowrap">Avoid Dead: ON</button>
         </div>
-        <div id="zoom-controls-bar" class="hidden sm:flex absolute bottom-2 left-2 sm:right-auto z-20 bg-[#1a1f26]/92 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 items-center gap-0.5 text-[10px]">
+        <div id="zoom-controls-bar" class="absolute bottom-2 left-2 z-20 bg-[#1a1f26]/90 backdrop-blur border border-slate-700/80 rounded-lg shadow-lg px-1 py-0.5 flex items-center gap-0.5 text-[10px]">
           <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">−</button>
           <span id="zoom-label" class="px-1.5 text-[11px] font-mono text-slate-300 min-w-[42px] text-center">100%</span>
           <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-200 font-bold text-sm">+</button>
@@ -613,15 +643,12 @@
         </div>
         <div class="p-3 rounded-xl bg-[#14171c] border border-slate-800 space-y-1.5">
           <div class="font-bold text-sky-300 uppercase tracking-wider text-[11px]">Buttons &amp; Controls</div>
-          <p><strong>Turns:</strong> Opens the Turns &amp; Scores panel grouped by team, showing active turn highlights, bot difficulty tags, host badge, and wins/points. Hosts also see a <strong>+ Bot</strong> button here to add another AI player.</p>
-          <p><strong>Assign Teams:</strong> Host-only pre-deal button (top-left) to set up Sequence teams before dealing. Choose <strong>Random Teams</strong> for an auto-balanced split or <strong>Choose Colors</strong> to assign each player manually while keeping team sizes balanced.</p>
-          <p><strong>Tiebreaker:</strong> Host-only pre-deal toggle (locked once hands are dealt). When <strong>ON</strong>, a completely full board is settled by who owns the most colored squares (still a draw if tied). When <strong>OFF</strong>, the game enters a 3-draw stalemate watch looking for a One-Eyed Jack removal.</p>
-          <p><strong>Avoid Dead:</strong> Toggles whether deck draws try to skip &ldquo;dead&rdquo; cards (cards whose matching spaces on the board are all already covered) so you&apos;re less likely to draw unplayable cards. Falls back if no live cards remain.</p>
-          <p><strong>Deal Hand:</strong> Host-only pre-game button centered under the Sequence deck to shuffle, deal starting hands, and pick a random starting turn.</p>
-          <p><strong>🤖 Speed:</strong> Adjusts AI bot turn delay anytime (Normal 900ms, Fast 350ms, Superfast 120ms), centered beneath the deck controls.</p>
+          <p><strong>Deal Hand:</strong> Host-only pre-game deal button underneath the Sequence deck.</p>
+          <p><strong>Tiebreaker:</strong> Host-only pre-deal toggle; resolves full-board or stalemate endings by most colored squares (still ties if equal).</p>
+          <p><strong>🤖 Speed:</strong> Adjust AI bot turn delay anytime (Normal 900ms, Fast 350ms, Superfast 120ms), positioned above the deck.</p>
           <p><strong>Chips:</strong> Owned spaces automatically fill with your team&apos;s full-cell color highlight.</p>
-          <p><strong>⏱ Timer:</strong> Host-only turn timer control (Off, 20s, 30s, or 40s) that replaces Deal Hand after dealing.</p>
-          <p><strong>Host-Only Actions:</strong> Invite, Pause/Resume, Reset, Assign Teams, Tiebreaker, Deal Hand, and Timer are restricted to the host.</p>
+          <p><strong>⏱ Timer:</strong> Host-only turn timer control, positioned underneath the deck.</p>
+          <p><strong>Host-Only Actions:</strong> Invite, Pause/Resume, Reset, and Timer are restricted to the host.</p>
         </div>
       </div>
       <div class="flex justify-end">
@@ -1494,28 +1521,28 @@ window.__firebase_config = {
               dealBtn.type = 'button';
               dealBtn.id = 'btn-seq-deal';
               dealBtn.textContent = 'Deal Hand';
-              dealBtn.className = 'w-[184px] py-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-base shadow-xl border-2 border-emerald-200 transition cursor-pointer';
+              dealBtn.className = 'w-[150px] py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-sm shadow-xl border-2 border-emerald-200 transition cursor-pointer';
               dealBtn.style.position = 'absolute';
               dealBtn.style.top = 'calc(100% + 6px)';
               dealBtn.style.left = '50%';
               dealBtn.style.transform = 'translateX(-50%)';
               dealBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__dealSequenceHand === 'function') window.__dealSequenceHand(); };
               el.appendChild(dealBtn);
-              dealBottomOffset = 74;
+              dealBottomOffset = 62;
             } else if (isHost()) {
               const sec = Number(state.roomMeta.turnTimerSec) || 0;
               const timerBtn = document.createElement('button');
               timerBtn.type = 'button';
               timerBtn.id = 'btn-seq-timer';
               timerBtn.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Timer: Off';
-              timerBtn.className = 'w-[184px] py-3.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-sm shadow-xl transition cursor-pointer';
+              timerBtn.className = 'w-[150px] py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/70 text-amber-200 font-extrabold text-xs shadow-xl transition cursor-pointer';
               timerBtn.style.position = 'absolute';
               timerBtn.style.top = 'calc(100% + 6px)';
               timerBtn.style.left = '50%';
               timerBtn.style.transform = 'translateX(-50%)';
               timerBtn.onclick = (e) => { e.stopPropagation(); if (typeof window.__openTimerModal === 'function') window.__openTimerModal(); };
               el.appendChild(timerBtn);
-              dealBottomOffset = 68;
+              dealBottomOffset = 58;
             }
 
             if (hasBots) {
@@ -1525,7 +1552,7 @@ window.__firebase_config = {
               speedBtn.type = 'button';
               speedBtn.id = 'btn-seq-bot-speed';
               speedBtn.textContent = `🤖 ${spdLabel}`;
-              speedBtn.className = 'w-[178px] py-3 px-3.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-extrabold text-sm shadow-lg cursor-pointer';
+              speedBtn.className = 'w-[143px] py-2.5 px-3 rounded-lg bg-slate-900/95 hover:bg-slate-800 border border-sky-500/70 text-sky-200 font-bold text-xs shadow-lg cursor-pointer';
               speedBtn.style.position = 'absolute';
               speedBtn.style.top = `calc(100% + ${dealBottomOffset + 8}px)`;
               speedBtn.style.left = '50%';
@@ -1646,7 +1673,7 @@ window.__firebase_config = {
         else if (board && isTwoEyedJack(piece)) badge = '<span class="mt-0.5 px-1 rounded bg-emerald-600 text-white text-[8px] font-bold">👀 WILD</span>';
         else if (board && isOneEyedJack(piece)) badge = '<span class="mt-0.5 px-1 rounded bg-rose-600 text-white text-[8px] font-bold">👁 REMOVE</span>';
         const btn = document.createElement('button'); btn.type = 'button';
-        btn.className = `shrink-0 w-12 h-16 sm:w-16 sm:h-20 rounded-xl bg-white border-2 flex flex-col items-center justify-center font-extrabold text-base sm:text-xl transition ${isStaged ? 'border-amber-400 ring-2 ring-amber-400/80 -translate-y-1.5' : dead ? 'border-rose-500 bg-rose-50' : isSelected ? 'border-emerald-500 -translate-y-1.5' : 'border-slate-300'}`;
+        btn.className = `shrink-0 w-16 h-20 rounded-xl bg-white border-2 flex flex-col items-center justify-center font-extrabold text-xl transition ${isStaged ? 'border-amber-400 ring-2 ring-amber-400/80 -translate-y-1.5' : dead ? 'border-rose-500 bg-rose-50' : isSelected ? 'border-emerald-500 -translate-y-1.5' : 'border-slate-300'}`;
         btn.style.color = piece.color || '#0f172a';
         btn.innerHTML = `<span>${piece.rank || piece.num || ''}${piece.suit || ''}</span>${badge}`;
         btn.onclick = async () => {
@@ -1729,9 +1756,7 @@ window.__firebase_config = {
 
     function renderSequenceHud() {
       const board = getSequenceBoard(), hud = $('sequence-hud');
-      hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); const mBar = $('mobile-seq-bar');
-      if (mBar) mBar.classList.toggle('hidden', !board);
-      if (!board) return;
+      hud.classList.toggle('hidden', !board); hud.classList.toggle('flex', !!board); if (!board) return;
       const meta = state.roomMeta, isMyTurn = meta.turnPlayerId === state.userId, active = state.players[meta.turnPlayerId], me = state.players[state.userId];
       $('seq-turn-status').textContent = meta.seqDraw ? '🤝 Draw Game!' : (meta.seqWinner ? `🏆 ${meta.seqWinner} Wins!` : (isMyTurn ? (state.pendingSeqPlay ? 'Your Turn (Click End Turn)' : 'Your Turn') : (active ? `${active.name}'s Turn` : 'Waiting...')));
       $('seq-last-card').textContent = meta.seqLastCard || '—';
@@ -1788,14 +1813,6 @@ window.__firebase_config = {
         tBtn.textContent = sec > 0 ? `⏱ Timer: ${sec}s` : '⏱ Timer: Off';
         tBtn.classList.toggle('hidden', !isHost());
       }
-      const mAssign = $('m-btn-assign');
-      if (mAssign) { mAssign.classList.toggle('hidden', !(isHost() && !meta.seqTeamsLocked && !anyDealt)); mAssign.onclick = () => $('btn-seq-assign-teams')?.click(); }
-      const mTb = $('m-btn-tiebreaker');
-      if (mTb) { mTb.textContent = `Tiebreaker: ${meta.seqTiebreakerMode ? 'ON' : 'OFF'}`; mTb.classList.toggle('hidden', !(isHost() && !anyDealt)); mTb.onclick = () => $('btn-seq-tiebreaker')?.click(); }
-      const mDead = $('m-btn-dead');
-      if (mDead) { mDead.textContent = `Avoid Dead: ${state.avoidDeadDraws ? 'ON' : 'OFF'}`; mDead.onclick = () => $('btn-toggle-dead-draw')?.click(); }
-      const mDeal = $('m-btn-deal');
-      if (mDeal) { mDeal.classList.toggle('hidden', !(isHost() && !(me && me.seqDealt))); mDeal.onclick = () => dealSequenceHands(); }
       const mTimer = $('m-btn-timer');
       if (mTimer) { const sec = Number(meta.turnTimerSec) || 0; mTimer.textContent = sec > 0 ? `⏱ ${sec}s` : '⏱ Off'; mTimer.classList.toggle('hidden', !isHost()); mTimer.onclick = () => openTimerModal(); }
       const mSpeed = $('m-btn-speed');
@@ -1836,10 +1853,10 @@ window.__firebase_config = {
       }
       const mainEl = $('turn-banner-main'), subEl = $('turn-banner-sub');
       if (isMe) {
-        banner.className = 'pointer-events-none absolute bottom-12 left-2 sm:top-[63%] sm:bottom-auto sm:left-6 z-30 px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-xl bg-[#064e3b]/95 backdrop-blur-md border-2 border-emerald-300 shadow-xl text-left w-28 sm:w-40 my-turn-active';
+        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#064e3b]/95 backdrop-blur-md border-2 border-emerald-300 shadow-xl text-left w-32 sm:w-40 my-turn-active';
         mainEl.textContent = "It's your turn."; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-emerald-300 leading-tight'; subEl.classList.add('hidden');
       } else {
-        banner.className = 'pointer-events-none absolute bottom-12 left-2 sm:top-[63%] sm:bottom-auto sm:left-6 z-30 px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-xl bg-[#151a22]/92 backdrop-blur-md border-2 border-amber-400/75 shadow-xl text-left w-28 sm:w-40';
+        banner.className = 'pointer-events-none absolute top-[63%] left-3 sm:left-6 z-30 px-3 py-2.5 rounded-xl bg-[#151a22]/92 backdrop-blur-md border-2 border-amber-400/75 shadow-xl text-left w-32 sm:w-40';
         mainEl.textContent = `${list[curIdx].name}'s Turn`; mainEl.className = 'text-[11px] sm:text-base font-extrabold text-white leading-tight truncate';
         if (list.length > 1) { const next = list[(curIdx + 1) % list.length]; subEl.textContent = `Up next: ${next.id === state.userId ? 'You' : next.name}`; subEl.classList.remove('hidden'); }
         else subEl.classList.add('hidden');
@@ -1851,7 +1868,7 @@ window.__firebase_config = {
           ? 'px-2.5 py-1 rounded-lg bg-emerald-900/95 border border-emerald-300 text-emerald-200 font-extrabold text-[11px]'
           : 'px-2.5 py-1 rounded-lg bg-slate-800 border border-amber-400/70 text-amber-200 font-bold text-[11px]';
       }
-      banner.classList.toggle('hidden', window.innerWidth < 640);
+      banner.classList.toggle('hidden', window.innerWidth < 1024);
       if (!banner.classList.contains('hidden') && isNew) { banner.classList.remove('turn-banner-show'); void banner.offsetWidth; banner.classList.add('turn-banner-show'); }
     }
 
@@ -1874,13 +1891,6 @@ window.__firebase_config = {
       const deadBtn = $('btn-toggle-dead-draw'); if (deadBtn) deadBtn.classList.toggle('hidden', !isSeq);
       $('btn-room-invite').classList.toggle('hidden', !host);
       $('btn-seq-timer').classList.toggle('hidden', !host);
-      const emptyHint = $('mobile-empty-hint');
-      if (emptyHint) {
-        const hasItems = Object.keys(state.items || {}).length > 0;
-        emptyHint.classList.toggle('hidden', isSeq || hasItems);
-        const goLobbyBtn = $('btn-mobile-to-lobby');
-        if (goLobbyBtn) goLobbyBtn.onclick = () => $('btn-back-lobby')?.click();
-      }
 
     }
 
@@ -1901,14 +1911,10 @@ window.__firebase_config = {
       const vp = $('table-viewport'); if (!vp) return; const r = vp.getBoundingClientRect(), board = getSequenceBoard();
       if (board) {
         const isMobile = r.width < 640;
-        const leftRail = isMobile ? 290 : 320;
-        const rightRail = isMobile ? 12 : 90;
-        const topClear = isMobile ? 76 : 32;
-        const bottomClear = isMobile ? 128 : 48;
-        const cw = (board.w || 1349) + leftRail + rightRail;
-        const ch = (board.h || 1349) + topClear + bottomClear;
-        state.zoom = Math.max(0.18, Math.min(1.05, Math.min((r.width - 12) / cw, (r.height - 12) / ch)));
-        state.panX = Math.round((r.width - cw * state.zoom) / 2 + leftRail * state.zoom - board.x * state.zoom);
+        const topClear = isMobile ? 64 : 30;
+        const cw = (board.w || 1349) + 520, ch = (board.h || 1349) + topClear + 48;
+        state.zoom = Math.max(0.22, Math.min(1.05, Math.min((r.width - 24) / cw, (r.height - 24) / ch)));
+        state.panX = Math.round((r.width - cw * state.zoom) / 2 + 270 * state.zoom - board.x * state.zoom);
         state.panY = Math.round((r.height - ch * state.zoom) / 2 + topClear * state.zoom - board.y * state.zoom);
       } else { state.zoom = 1; state.panX = Math.round(r.width / 2 - 1200); state.panY = Math.round(r.height / 2 - 800); }
       applyTransform();
@@ -2683,153 +2689,28 @@ window.__firebase_config = {
     on('btn-zoom-in', 'onclick', () => { state.zoom = Math.min(2.5, state.zoom * 1.15); applyTransform(); });
     on('btn-zoom-out', 'onclick', () => { state.zoom = Math.max(0.2, state.zoom / 1.15); applyTransform(); });
     on('btn-zoom-reset', 'onclick', centerTable);
-    on('btn-mobile-dock-center', 'onclick', centerTable);
 
-    const vp = $('table-viewport');
-    vp.style.touchAction = 'none';
-    let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
-    const activePointers = new Map();
-    let pinchStartDist = 0, pinchStartZoom = 1, pinchWorldX = 0, pinchWorldY = 0;
-    let touchPinchActive = false, touchStartDist = 0, touchStartZoom = 1, touchWorldX = 0, touchWorldY = 0;
-
-    vp.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const rect = vp.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      const nextZoom = Math.max(0.18, Math.min(2.5, state.zoom * factor));
-      const worldX = (mx - state.panX) / state.zoom;
-      const worldY = (my - state.panY) / state.zoom;
-      state.zoom = nextZoom;
-      state.panX = Math.round(mx - worldX * state.zoom);
-      state.panY = Math.round(my - worldY * state.zoom);
-      applyTransform();
-    }, { passive: false });
-
-    // Reliable iOS Safari two-finger pinch-to-zoom via Touch Events
-    vp.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length === 2) {
-        e.preventDefault();
-        panning = false;
-        touchPinchActive = true;
-        const t0 = e.touches[0], t1 = e.touches[1];
-        const rect = vp.getBoundingClientRect();
-        const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
-        const midY = (t0.clientY + t1.clientY) / 2 - rect.top;
-        touchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
-        touchStartZoom = state.zoom;
-        touchWorldX = (midX - state.panX) / state.zoom;
-        touchWorldY = (midY - state.panY) / state.zoom;
-      }
-    }, { passive: false });
-
-    vp.addEventListener('touchmove', (e) => {
-      if (touchPinchActive && e.touches && e.touches.length === 2) {
-        e.preventDefault();
-        const t0 = e.touches[0], t1 = e.touches[1];
-        const rect = vp.getBoundingClientRect();
-        const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
-        const midY = (t0.clientY + t1.clientY) / 2 - rect.top;
-        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
-        const nextZoom = Math.max(0.18, Math.min(2.5, touchStartZoom * (dist / touchStartDist)));
-        state.zoom = nextZoom;
-        state.panX = Math.round(midX - touchWorldX * state.zoom);
-        state.panY = Math.round(midY - touchWorldY * state.zoom);
-        applyTransform();
-      }
-    }, { passive: false });
-
-    vp.addEventListener('touchend', (e) => {
-      if (!e.touches || e.touches.length < 2) touchPinchActive = false;
-    }, { passive: true });
-
-    vp.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, select, textarea, a')) return;
-      const hitItem = e.target.closest('.table-item');
-      if (hitItem && !hitItem.classList.contains('locked')) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (e.pointerType === 'mouse') {
-        try { vp.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      if (activePointers.size === 2) {
-        panning = false;
-        const pts = [...activePointers.values()];
-        const rect = vp.getBoundingClientRect();
-        const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
-        const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
-        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-        pinchStartZoom = state.zoom;
-        pinchWorldX = (midX - state.panX) / state.zoom;
-        pinchWorldY = (midY - state.panY) / state.zoom;
-      } else if (activePointers.size === 1 && !touchPinchActive) {
-        panning = true;
-        sx = e.clientX; sy = e.clientY;
-        opx = state.panX; opy = state.panY;
-        delete vp.dataset.didPan;
-      }
-    });
-
-    vp.addEventListener('pointermove', (e) => {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (touchPinchActive) return;
-      if (activePointers.size >= 2) {
-        const pts = [...activePointers.values()];
-        const rect = vp.getBoundingClientRect();
-        const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
-        const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-        const nextZoom = Math.max(0.18, Math.min(2.5, pinchStartZoom * (dist / pinchStartDist)));
-        state.zoom = nextZoom;
-        state.panX = Math.round(midX - pinchWorldX * state.zoom);
-        state.panY = Math.round(midY - pinchWorldY * state.zoom);
-        applyTransform();
-      } else if (panning) {
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.hypot(dx, dy) > 8) vp.dataset.didPan = '1';
-        state.panX = opx + dx;
-        state.panY = opy + dy;
-        applyTransform();
-      }
-    });
-
-    const releasePtr = (e) => {
-      if (activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
-      if (e.pointerType === 'mouse') {
-        try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
-      }
-      if (activePointers.size === 1 && !touchPinchActive) {
-        const rem = [...activePointers.values()][0];
-        panning = true; sx = rem.x; sy = rem.y; opx = state.panX; opy = state.panY;
-      } else if (activePointers.size === 0) {
-        if (vp.dataset.didPan === '1') {
-          const suppressClick = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-          window.addEventListener('click', suppressClick, { capture: true, once: true });
-          setTimeout(() => { window.removeEventListener('click', suppressClick, { capture: true }); delete vp.dataset.didPan; }, 120);
-        }
-        panning = false;
-      }
-    };
-    vp.addEventListener('pointerup', releasePtr);
-    vp.addEventListener('pointercancel', releasePtr);
+    const vp = $('table-viewport'); let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
+    vp.addEventListener('pointerdown', (e) => { if (e.touches && e.touches.length > 1) return; if (e.target !== vp && e.target !== $('table-world') && e.target !== $('items-layer')) return; panning = true; sx = e.clientX; sy = e.clientY; opx = state.panX; opy = state.panY; vp.setPointerCapture(e.pointerId); });
+    vp.addEventListener('pointermove', (e) => { if (!panning) return; state.panX = opx + (e.clientX - sx); state.panY = opy + (e.clientY - sy); applyTransform(); });
+    vp.addEventListener('pointerup', (e) => { if (!panning) return; panning = false; vp.releasePointerCapture(e.pointerId); });
 
     setInterval(() => {
       if (!state.roomCode) return;
       const m = state.roomMeta, now = Date.now(), isMyTurn = m.turnPlayerId === state.userId, turnKey = `${m.turnPlayerId}_${m.turnNumber || 1}`;
-      const timerEl = $('turn-banner-timer'), endBtn = $('btn-seq-end-turn');
-      if (m.seqWinner || m.paused) { timerEl.classList.add('hidden'); return; }
+      const timerEl = $('turn-banner-timer'), mTimerEl = $('m-turn-timer'), endBtn = $('btn-seq-end-turn');
+      if (m.seqWinner || m.paused) { timerEl.classList.add('hidden'); if (mTimerEl) mTimerEl.classList.add('hidden'); return; }
       if (m.seqPlayedThisTurn && m.seqPlayedAt) {
         const rem = Math.max(0, Math.ceil((m.seqPlayedAt + 10000 - now) / 1000));
-        if (endBtn) endBtn.textContent = `End Turn (${rem}s) →`; timerEl.classList.remove('hidden'); timerEl.textContent = `Auto-End: ${rem}s`;
+        if (endBtn) endBtn.textContent = `End Turn (${rem}s) →`; timerEl.classList.remove('hidden'); timerEl.textContent = `Auto-End: ${rem}s`; if (mTimerEl) { mTimerEl.classList.remove('hidden'); mTimerEl.textContent = `${rem}s`; }
         if (rem === 0 && isMyTurn && state.autoEndTriggeredKey !== turnKey) { state.autoEndTriggeredKey = turnKey; completeSequenceEndTurn(true); }
       } else if (m.turnTimerSec > 0 && m.turnStartedAt) {
         const rem = Math.max(0, Math.ceil((m.turnStartedAt + m.turnTimerSec * 1000 - now) / 1000));
-        if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.remove('hidden'); timerEl.textContent = `⏱ ${rem}s left`;
+        if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.remove('hidden'); timerEl.textContent = `⏱ ${rem}s left`; if (mTimerEl) { mTimerEl.classList.remove('hidden'); mTimerEl.textContent = `⏱ ${rem}s`; }
         timerEl.className = rem <= 5 ? 'mt-2 px-2.5 py-1 rounded-xl bg-rose-600 text-white font-mono font-black text-lg text-center timer-urgent' : 'mt-2 pt-1.5 border-t border-white/15 font-mono font-bold text-xs text-amber-300';
         if (rem <= 5 && isMyTurn) { const k = `${turnKey}_${rem}`; if (state.lastUrgentBeepKey !== k) { state.lastUrgentBeepKey = k; playUrgentBeep(rem); } }
         if (rem === 0 && isMyTurn && state.turnTimeoutTriggeredKey !== turnKey) { state.turnTimeoutTriggeredKey = turnKey; advanceTurn(); }
-      } else { if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.add('hidden'); }
+      } else { if (endBtn) endBtn.textContent = 'End Turn →'; timerEl.classList.add('hidden'); if (mTimerEl) mTimerEl.classList.add('hidden'); }
     }, 250);
 
     try {
