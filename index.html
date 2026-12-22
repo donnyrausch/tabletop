@@ -1852,13 +1852,13 @@ window.__firebase_config = {
       const vp = $('table-viewport'); if (!vp) return; const r = vp.getBoundingClientRect(), board = getSequenceBoard();
       if (board) {
         const isMobile = r.width < 640;
-        const leftRail = isMobile ? 275 : 320;
-        const rightRail = isMobile ? 16 : 90;
-        const topClear = isMobile ? 58 : 32;
-        const bottomClear = isMobile ? 110 : 48;
+        const leftRail = isMobile ? 290 : 320;
+        const rightRail = isMobile ? 12 : 90;
+        const topClear = isMobile ? 76 : 32;
+        const bottomClear = isMobile ? 128 : 48;
         const cw = (board.w || 1349) + leftRail + rightRail;
         const ch = (board.h || 1349) + topClear + bottomClear;
-        state.zoom = Math.max(0.18, Math.min(1.05, Math.min((r.width - 16) / cw, (r.height - 16) / ch)));
+        state.zoom = Math.max(0.18, Math.min(1.05, Math.min((r.width - 12) / cw, (r.height - 12) / ch)));
         state.panX = Math.round((r.width - cw * state.zoom) / 2 + leftRail * state.zoom - board.x * state.zoom);
         state.panY = Math.round((r.height - ch * state.zoom) / 2 + topClear * state.zoom - board.y * state.zoom);
       } else { state.zoom = 1; state.panX = Math.round(r.width / 2 - 1200); state.panY = Math.round(r.height / 2 - 800); }
@@ -2640,6 +2640,7 @@ window.__firebase_config = {
     let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
     const activePointers = new Map();
     let pinchStartDist = 0, pinchStartZoom = 1, pinchWorldX = 0, pinchWorldY = 0;
+    let touchPinchActive = false, touchStartDist = 0, touchStartZoom = 1, touchWorldX = 0, touchWorldY = 0;
 
     vp.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -2656,10 +2657,51 @@ window.__firebase_config = {
       applyTransform();
     }, { passive: false });
 
+    // Reliable iOS Safari two-finger pinch-to-zoom via Touch Events
+    vp.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 2) {
+        e.preventDefault();
+        panning = false;
+        touchPinchActive = true;
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const rect = vp.getBoundingClientRect();
+        const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
+        const midY = (t0.clientY + t1.clientY) / 2 - rect.top;
+        touchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+        touchStartZoom = state.zoom;
+        touchWorldX = (midX - state.panX) / state.zoom;
+        touchWorldY = (midY - state.panY) / state.zoom;
+      }
+    }, { passive: false });
+
+    vp.addEventListener('touchmove', (e) => {
+      if (touchPinchActive && e.touches && e.touches.length === 2) {
+        e.preventDefault();
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const rect = vp.getBoundingClientRect();
+        const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
+        const midY = (t0.clientY + t1.clientY) / 2 - rect.top;
+        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+        const nextZoom = Math.max(0.18, Math.min(2.5, touchStartZoom * (dist / touchStartDist)));
+        state.zoom = nextZoom;
+        state.panX = Math.round(midX - touchWorldX * state.zoom);
+        state.panY = Math.round(midY - touchWorldY * state.zoom);
+        applyTransform();
+      }
+    }, { passive: false });
+
+    vp.addEventListener('touchend', (e) => {
+      if (!e.touches || e.touches.length < 2) touchPinchActive = false;
+    }, { passive: true });
+
     vp.addEventListener('pointerdown', (e) => {
-      if (e.target !== vp && e.target !== $('table-world') && e.target !== $('items-layer')) return;
+      if (e.target.closest('button, input, select, textarea, a')) return;
+      const hitItem = e.target.closest('.table-item');
+      if (hitItem && !hitItem.classList.contains('locked')) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      vp.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       if (activePointers.size === 2) {
         panning = false;
         const pts = [...activePointers.values()];
@@ -2670,16 +2712,18 @@ window.__firebase_config = {
         pinchStartZoom = state.zoom;
         pinchWorldX = (midX - state.panX) / state.zoom;
         pinchWorldY = (midY - state.panY) / state.zoom;
-      } else if (activePointers.size === 1) {
+      } else if (activePointers.size === 1 && !touchPinchActive) {
         panning = true;
         sx = e.clientX; sy = e.clientY;
         opx = state.panX; opy = state.panY;
+        delete vp.dataset.didPan;
       }
     });
 
     vp.addEventListener('pointermove', (e) => {
       if (!activePointers.has(e.pointerId)) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPinchActive) return;
       if (activePointers.size >= 2) {
         const pts = [...activePointers.values()];
         const rect = vp.getBoundingClientRect();
@@ -2692,19 +2736,28 @@ window.__firebase_config = {
         state.panY = Math.round(midY - pinchWorldY * state.zoom);
         applyTransform();
       } else if (panning) {
-        state.panX = opx + (e.clientX - sx);
-        state.panY = opy + (e.clientY - sy);
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.hypot(dx, dy) > 8) vp.dataset.didPan = '1';
+        state.panX = opx + dx;
+        state.panY = opy + dy;
         applyTransform();
       }
     });
 
     const releasePtr = (e) => {
       if (activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
-      try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (activePointers.size === 1) {
+      if (e.pointerType === 'mouse') {
+        try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (activePointers.size === 1 && !touchPinchActive) {
         const rem = [...activePointers.values()][0];
         panning = true; sx = rem.x; sy = rem.y; opx = state.panX; opy = state.panY;
       } else if (activePointers.size === 0) {
+        if (vp.dataset.didPan === '1') {
+          const suppressClick = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+          window.addEventListener('click', suppressClick, { capture: true, once: true });
+          setTimeout(() => { window.removeEventListener('click', suppressClick, { capture: true }); delete vp.dataset.didPan; }, 120);
+        }
         panning = false;
       }
     };
